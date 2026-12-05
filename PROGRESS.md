@@ -350,3 +350,10 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 - **Still locked: Kingston and Edith.** Their power is a secret look at the start (Auction Map Card; 5 Luxury Cards). The rules engine has it, but there is no screen for it yet, and on a shared screen everyone would see. **Open question for Lars:** how should the secret look work in hot seat? (Claude's proposal: a "the others look away" screen at the start of the match.)
 - Checked in the browser: Open Draft shows eight open cards; a match with Ms. Post and Eric starts with the right counters. `npm run check`: all 24 pass. `dist-web` rebuilt.
 - `PLAN.md` decision 1 still lists the first five characters: Lars to update, or tell Claude Code to.
+
+## Kingston and Edith: "ONLY ACTIVE IN SOLO MODE" (5 Dec 2026, Lars's decision)
+
+- Lars: in multiplayer (shared screen) Kingston and Edith cannot be used. They come with the **solo mode** against the bots (version 3).
+- Their locked cards now say **ONLY ACTIVE IN SOLO MODE** instead of "FULL GAME": in Open Draft, on the enlarged card and in the Compendium (`js/ui.js`, `pbSoloOnly`).
+- The question about a "look away" screen is closed: not needed.
+- Checked in the browser (Open Draft). `npm run check`: all 24 pass. `dist-web` rebuilt.

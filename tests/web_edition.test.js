@@ -427,7 +427,7 @@ console.log('Running Web Edition regression tests...\n');
     const game = read('js/game.js');
     assert.match(game, /getRandomDraftPool\(CHARACTERS, window\.UnlockManager, !!\(window\.GameConfig && window\.GameConfig\.isWeb\)\)/);
     const ui = read('js/ui.js');
-    assert.ok(ui.includes("${window.GameConfig && window.GameConfig.isWeb ? 'FULL GAME' : `GAMBIT ${requiredGambit}`}"), 'Open Draft lock label: no campaign gambit numbers on Web');
+    assert.ok(ui.includes("(window.GameConfig && window.GameConfig.isWeb ? 'FULL GAME' : `GAMBIT ${requiredGambit}`)"), 'Open Draft lock label: no campaign gambit numbers on Web');
     const um = read('js/UnlockManager.js');
     assert.match(um, /if \(!isFullGame && !isWeb && \(key\.toUpperCase\(\) === 'PAIR'/);
     console.log('✓ Test 23 Passed: Pick 2 unlock, recycling and Random pool are gated behind isWeb.');

@@ -12,6 +12,16 @@ import { propertyLore } from './auction.js';
 import { state } from './state.js';
 import { audioMgr } from './audio.js';
 
+// PALM BEACH (Lars, 5 Dec 2026): Kingston and Edith secretly look at cards at the start of the game.
+// That cannot work when everyone shares one screen, so they are for the solo mode (version 3) only.
+const PB_SOLO_ONLY_NAMES = ['KINGSTON', 'EDITH'];
+const PB_SOLO_ONLY_TEXT = 'ONLY ACTIVE IN SOLO MODE';
+const PB_SOLO_ONLY_CARD = 'ONLY ACTIVE IN<br>SOLO MODE';      // two lines on the small cards
+function pbSoloOnly(item) {
+    return !!item && item.intelligenceLevel === undefined && PB_SOLO_ONLY_NAMES.includes(String(item.name || '').toUpperCase());
+}
+
+
 let idleTimer = null;
 let shimmerTimer = null;
 let resizeListener = null;
@@ -1768,7 +1778,7 @@ export function renderV2Gallery(type) {
             lockClasses = ''; // Allow interaction to view details
         } else if (!isUnlocked) {
             const isDemo = !window.GameConfig || !window.GameConfig.isFullGame;
-            const lockText = isDemo ? "FULL GAME" : `GAMBIT ${requiredGambit}`;
+            const lockText = pbSoloOnly(item) ? PB_SOLO_ONLY_CARD : (isDemo ? "FULL GAME" : `GAMBIT ${requiredGambit}`);
             // Pure grayscale, no brightness reduction
             overlayHtml = `
                 <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/60 rounded-[18px] z-20 pointer-events-none">
@@ -1990,7 +2000,7 @@ export function renderCharacterGrid(isDraft, playerId) {
                 <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/60 rounded-[18px] z-20 pointer-events-none">
                     <span class="text-white text-5xl mb-2 drop-shadow-lg">🔒</span>
                     <span class="text-white font-black text-[24px] tracking-widest text-center uppercase drop-shadow-md font-overpass leading-none">
-                        ${window.GameConfig && window.GameConfig.isWeb ? 'FULL GAME' : `GAMBIT ${requiredGambit}`}
+                        ${pbSoloOnly(item) ? PB_SOLO_ONLY_CARD : (window.GameConfig && window.GameConfig.isWeb ? 'FULL GAME' : `GAMBIT ${requiredGambit}`)}
                     </span>
                 </div>
             `;
@@ -2083,7 +2093,9 @@ export function selectGalleryItem(type, itemId, isLocked) {
     if (isLocked) {
         detailImg.classList.add('grayscale');
         let lockText = isDemo ? "FULL GAME" : `GAMBIT ${item.unlockGambit}`;
-        prefixHtml = `<div class="text-[#DA795A] font-black text-[32px] uppercase tracking-widest font-overpass mb-6">🔒 LOCKED (${lockText})</div>`;
+        prefixHtml = pbSoloOnly(item)
+            ? `<div class="text-[#DA795A] font-black text-[32px] uppercase tracking-widest font-overpass mb-6">🔒 ${PB_SOLO_ONLY_TEXT}</div>`
+            : `<div class="text-[#DA795A] font-black text-[32px] uppercase tracking-widest font-overpass mb-6">🔒 LOCKED (${lockText})</div>`;
     } else if (isTaken) {
         const takerId = window.state.openDraftTaken[itemId].playerId;
         const takerName = window.state.players[takerId]?.name || "ANOTHER PLAYER";
