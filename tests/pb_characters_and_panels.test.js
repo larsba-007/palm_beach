@@ -112,8 +112,10 @@ await check('Won cards are shown in true size; up to 5 lie fully visible, more t
     }
     // The four small controls moved to the top-right corner, so nothing lies under the won cards.
     const css = fs.readFileSync('index.css', 'utf8');
-    assert.match(css, /#board-wrapper\.pb-table #resign-btn \{\s*left: 50px;\s*top: 106px;/);
-    assert.match(css, /#board-wrapper\.pb-table #settings-cog-btn \{\s*right: auto;\s*left: 332px;\s*top: 72px;/);
+    assert.match(css, /#board-wrapper\.pb-table #resign-btn \{\s*left: auto;\s*right: 243px;\s*top: 56px;/);
+    assert.match(css, /#board-wrapper\.pb-table #settings-cog-btn \{\s*left: auto;\s*right: 99px;\s*top: 32px;/);
+    // Whose turn it is stands on the left, under the round text (Lars, 5 Dec 2026).
+    assert.match(css, /#pb-status-turn \{ left: 0; top: 84px;/);
     assert.ok(!css.includes('left: -3350px'), 'RESIGN and the settings wheel are no longer in the bottom-left corner');
     // 5 players (not offered in the web menu yet): the cards shrink to the narrower panel.
     assert.equal(L.panelLayout(5).wonSize, 214);

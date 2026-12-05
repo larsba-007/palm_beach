@@ -336,3 +336,9 @@ Notes:
 Not checked: Pick 2 and Open Draft with the mouse-style robot (they passed in step 1.7 and their code is unchanged), Safari, Firefox, a real iPad, phone size, sound, human reading speed beyond Lars's own play-through.
 
 Still Boca's in the build: the popup banner picture, and the texts waiting for Lars's approval (popup, Compendium rules, character stories).
+
+## Top line of the table tidied (5 Dec 2026, asked by Lars)
+
+- Whose turn it is ("PLAYER 2: CHOOSE A CARD IN ROW 1") now stands on the **left, under the round text**, a little smaller (32 px) so the longest line fits before the title.
+- The top-right corner is one line, level with the title: **? COMPENDIUM · ? REWARDS · RESIGN · settings wheel**. The wheel ends above the right edge of the Luxury Cards.
+- Checked in the browser (tutorial table): all four controls can be clicked, nothing overlaps. `npm run check`: all 24 pass. `dist-web` rebuilt (5 Dec): **the Netlify site needs a new upload to show this.**

@@ -261,7 +261,7 @@ export async function showToast(text, ms = 1500) {
     el.remove();
 }
 
-/** The line at the top of the table: round and phase on the left of the title, whose turn it is on the right. */
+/** The two lines left of the title: round and phase, and under it whose turn it is. */
 export function setStatus(left, right) {
     const zone = document.querySelector('#board-wrapper .center-grid-zone');
     if (!zone) return;

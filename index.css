@@ -2802,15 +2802,20 @@ input[type=range]::-webkit-slider-runnable-track {
     display: none !important;
 }
 
-/* The top-right corner holds the four small controls, above the Luxury Cards:
-   COMPENDIUM, REWARDS and RESIGN under each other, and the settings wheel beside them.
-   (The Luxury Cards fill the right side below 160 px, and the players' won cards need the whole left side.) */
+/* The top-right corner holds the four small controls on ONE line, level with the title:
+   ? COMPENDIUM   ? REWARDS   RESIGN   settings wheel. The wheel ends above the right edge of the Luxury Cards.
+   (They stand in the right sidebar and reach left over the empty end of the top line.) */
 #board-wrapper.pb-table #compendium-btn {
-    top: 10px;
+    left: auto;
+    right: 758px;
+    top: 56px;
+    line-height: 48px;
+    white-space: nowrap;
 }
 #board-wrapper.pb-table #resign-btn {
-    left: 50px;
-    top: 106px;
+    left: auto;
+    right: 243px;
+    top: 56px;
     bottom: auto;
     transform: none;
     translate: none;        /* Tailwind centres this button with the "translate" property */
@@ -2818,9 +2823,9 @@ input[type=range]::-webkit-slider-runnable-track {
     line-height: 48px;
 }
 #board-wrapper.pb-table #settings-cog-btn {
-    right: auto;
-    left: 332px;
-    top: 72px;
+    left: auto;
+    right: 99px;
+    top: 32px;
     bottom: auto;
 }
 
@@ -2976,10 +2981,9 @@ input[type=range]::-webkit-slider-runnable-track {
     z-index: 10;
 }
 
-/* Round and phase (left of the title) and whose turn it is (right of the title). */
+/* Left of the title, two lines: round and phase, and under it whose turn it is. */
 .pb-status {
     position: absolute;
-    top: 38px;
     width: 740px;
     height: 60px;
     font-family: 'Overpass', sans-serif;
@@ -2995,8 +2999,9 @@ input[type=range]::-webkit-slider-runnable-track {
     pointer-events: none;
     z-index: 11;
 }
-#pb-status-round { left: 0; text-align: left; }
-#pb-status-turn { left: 1510px; text-align: right; color: #F3C80D; }
+#pb-status-round { left: 0; top: 16px; text-align: left; }
+/* A little smaller, so the longest line ("BRIGHT SHELL: CHOOSE A CARD IN ROW 1") fits before the title. */
+#pb-status-turn { left: 0; top: 84px; width: 755px; font-size: 32px; text-align: left; color: #F3C80D; }
 
 /* A short message over the board. */
 #pb-toast {
@@ -3499,11 +3504,12 @@ input[type=range]::-webkit-slider-runnable-track {
 .pb-cheat-reward { font-weight: 900; font-size: 56px; line-height: 96px; text-align: right; color: #F3C80D; }
 .pb-cheat-line { font-weight: 300; font-size: 42px; line-height: 54px; }
 
-/* "? REWARDS" under COMPENDIUM in the top-right corner. */
+/* "? REWARDS" between COMPENDIUM and RESIGN in the top-right corner. */
 #pb-rules-btn {
     position: absolute;
-    top: 58px;
-    left: 50px;
+    top: 56px;
+    right: 448px;
+    white-space: nowrap;
     background: transparent;
     border: none;
     padding: 0;
