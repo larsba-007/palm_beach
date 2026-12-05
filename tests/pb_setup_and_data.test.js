@@ -75,8 +75,8 @@ await check('No two characters share an initiative number in any round (a tie wo
     assert.deepEqual(clash, [{ round: 2, number: 2, characters: ['A', 'B'] }]);
 });
 
-await check('Version 1 characters: Roxana, Mr. Flagler, Bright Shell, Carina, Skip', () => {
-    assert.deepEqual([...R.V1_CHARACTER_IDS].sort(), ['BRIGHT_SHELL', 'CARINA', 'FLAGLER', 'ROXANA', 'SKIP']);
+await check('Open characters: all but Kingston and Edith (their secret look needs its own screen)', () => {
+    assert.deepEqual([...R.V1_CHARACTER_IDS].sort(), ['ADDISON', 'BRIGHT_SHELL', 'CARINA', 'ERIC', 'FLAGLER', 'POST', 'ROXANA', 'SKIP']);
     assert.ok(R.V1_CHARACTER_IDS.every(id => !R.getCharacter(id).startPeek), 'no secret-look powers on a shared screen');
 });
 

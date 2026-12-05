@@ -185,7 +185,7 @@ await check('The same seed and the same choices give exactly the same game again
     assert.notDeepEqual(a.game.rows, c.game.rows);
 });
 
-await check('Version 1 games with 2, 3, 4 and 5 players (the five version 1 characters), 100 games each', async () => {
+await check('Games with 2, 3, 4 and 5 players (the eight open characters), 100 games each', async () => {
     const pool = [...R.V1_CHARACTER_IDS];
     for (const players of [2, 3, 4, 5]) {
         for (let seed = 1; seed <= 100; seed++) {

@@ -342,3 +342,11 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 - Whose turn it is ("PLAYER 2: CHOOSE A CARD IN ROW 1") now stands on the **left, under the round text**, a little smaller (32 px) so the longest line fits before the title.
 - The top-right corner is one line, level with the title: **? COMPENDIUM · ? REWARDS · RESIGN · settings wheel**. The wheel ends above the right edge of the Luxury Cards.
 - Checked in the browser (tutorial table): all four controls can be clicked, nothing overlaps. `npm run check`: all 24 pass. `dist-web` rebuilt (5 Dec): **the Netlify site needs a new upload to show this.**
+
+## More characters open (5 Dec 2026, asked by Lars: "unlock all characters and give them their powers")
+
+- **Open now: 8 of 10.** Roxana, Addison, Mr. Flagler, Ms. Post, Eric, Bright Shell, Carina, Skip. Random, Pick 2 and Open Draft all use these eight.
+- The three new ones needed no new rules code: their powers were already in the rules engine and tested. Addison: +5 Au on a 6 on Atlantic or Lagoon, 2 re-rolls. Ms. Post: 15 Au before the Mar-a-Lago auction, 1 re-roll. Eric: 10 Au instead of 5 for a Block Bonus Card.
+- **Still locked: Kingston and Edith.** Their power is a secret look at the start (Auction Map Card; 5 Luxury Cards). The rules engine has it, but there is no screen for it yet, and on a shared screen everyone would see. **Open question for Lars:** how should the secret look work in hot seat? (Claude's proposal: a "the others look away" screen at the start of the match.)
+- Checked in the browser: Open Draft shows eight open cards; a match with Ms. Post and Eric starts with the right counters. `npm run check`: all 24 pass. `dist-web` rebuilt.
+- `PLAN.md` decision 1 still lists the first five characters: Lars to update, or tell Claude Code to.

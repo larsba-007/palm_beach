@@ -34,12 +34,12 @@ await check('No Boca Raton power is left in the character texts', () => {
     }
 });
 
-await check('Version 1: Roxana, Mr. Flagler, Bright Shell, Carina and Skip are open; the other five are locked', async () => {
+await check('Eight characters are open; Kingston and Edith are locked (their secret look needs its own screen)', async () => {
     globalThis.window.GameConfig = { isFullGame: false };
     globalThis.window.state = { activeGambitId: null };
     const { UnlockManager } = await import('../js/UnlockManager.js');
     const open = CHARACTERS.filter(c => UnlockManager.isEntityUnlocked({ ...c, unlockGambit: 99 })).map(c => c.name).sort();
-    assert.deepEqual(open, ['BRIGHT SHELL', 'CARINA', 'MR. FLAGLER', 'ROXANA', 'SKIP']);
+    assert.deepEqual(open, ['ADDISON', 'BRIGHT SHELL', 'CARINA', 'ERIC', 'MR. FLAGLER', 'MS. POST', 'ROXANA', 'SKIP']);
 });
 
 await check('Seats follow the order of the names in the party menu, whatever order the draft was held in', () => {

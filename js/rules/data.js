@@ -190,8 +190,11 @@ export function getCharacter(characterId) {
     return character;
 }
 
-// Version 1 (web, hot seat): Lars's decision 25 Nov 2026. The other five are locked.
-export const V1_CHARACTER_IDS = Object.freeze(['ROXANA', 'FLAGLER', 'BRIGHT_SHELL', 'CARINA', 'SKIP']);
+// The characters that can be picked in the web version (hot seat).
+// 25 Nov 2026 (Lars): Roxana, Mr. Flagler, Bright Shell, Carina, Skip.
+// 5 Dec 2026 (Lars): unlock all. Addison, Ms. Post and Eric are open now; their powers work by themselves.
+// Kingston and Edith stay locked until their secret look has a screen of its own (a shared screen shows everyone).
+export const V1_CHARACTER_IDS = Object.freeze(['ROXANA', 'ADDISON', 'FLAGLER', 'POST', 'ERIC', 'BRIGHT_SHELL', 'CARINA', 'SKIP']);
 
 // ---- Game variations ----------------------------------------------------------------------------
 export const VARIATIONS = Object.freeze({

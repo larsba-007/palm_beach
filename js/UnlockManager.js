@@ -3,7 +3,7 @@ import { CHARACTERS } from './data.js';
 import { botRoster } from './bots.js';
 import { V1_CHARACTER_IDS, getCharacter } from './rules/data.js';
 
-// The names of the characters that are open in version 1, in capitals as js/characters.js writes them.
+// The names of the characters that are open in the web version, in capitals as js/characters.js writes them.
 const V1_CHARACTER_NAMES = V1_CHARACTER_IDS.map(id => getCharacter(id).name.toUpperCase());
 
 export const UnlockManager = {
@@ -66,7 +66,7 @@ export const UnlockManager = {
 
     if (!isFullGame) {
       // In the Demo: Whitelisted locals & visitors are ALWAYS unlocked (both in compendium, custom board game, and campaign)
-      // PALM BEACH version 1 (Lars, 25 Nov 2026): Roxana, Mr. Flagler, Bright Shell, Carina, Skip. The other five are locked.
+      // PALM BEACH (Lars, 5 Dec 2026): eight characters are open; Kingston and Edith are locked (see V1_CHARACTER_IDS).
       const demoChars = V1_CHARACTER_NAMES;
       if (entity.name && demoChars.includes(entity.name.toUpperCase()) && entity.intelligenceLevel === undefined) {
         return true;
