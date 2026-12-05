@@ -408,10 +408,12 @@ console.log('Running Web Edition regression tests...\n');
         assert.ok(!next.includes(rejected), 'next player is dealt fresh cards first');
     });
 
-    // Steam behavior is unchanged: without recycling, the 4th player of a 5-character pool gets nothing
+    // Steam behavior is unchanged: without recycling, unpicked cards are gone.
+    // (Palm Beach has 8 open characters since 5 Dec 2026, so 4 players use up the whole pool: 4 x 2 cards.)
     withEdition('demo', () => {
-        const { dealt } = runDraft(4, false, () => 0);
-        assert.deepEqual(dealt, [2, 2, 1, 0], 'old no-recycle behavior is untouched for Steam');
+        const { state, dealt } = runDraft(4, false, () => 0);
+        assert.deepEqual(dealt, [2, 2, 2, 2], 'four players are each dealt 2 of the 8 open characters');
+        assert.equal(state.draftAvailablePool.length, 0, 'old no-recycle behavior is untouched for Steam: unpicked cards do not come back');
     });
     console.log('✓ Test 22 Passed: 2/3/4 players always get 2 candidates and distinct Demo characters; Steam rule unchanged.');
 }
