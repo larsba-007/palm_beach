@@ -55,22 +55,22 @@ export function closeTestMenu(doc = document) {
 
 export function removeTestButton(doc = document) {
     closeTestMenu(doc);
-    doc.getElementById('pb-test-btn')?.remove();
+    const open = doc.getElementById('pb-test-btn');
+    if (open) { open.classList.add('hidden'); open.onclick = null; }
 }
 
-/** Puts the small TEST button in the top line (local computer only) and opens the menu on a click. */
+/** Shows the TEST button in the settings popup (local computer only): the table itself stays clean for screenshots.
+ *  A click closes the settings and opens the menu. */
 export function ensureTestButton(onPick, doc = document, hostname = (typeof location !== 'undefined' ? location.hostname : '')) {
     removeTestButton(doc);
-    const sidebar = doc.getElementById('right-sidebar');
+    const open = doc.getElementById('pb-test-btn');
     const wrapper = doc.getElementById('board-wrapper');
-    if (!sidebar || !wrapper || !isLocalTestHost(hostname)) return false;
-    const open = doc.createElement('button');
-    open.type = 'button';
-    open.id = 'pb-test-btn';
-    open.textContent = 'TEST';
-    open.title = 'Test shortcuts. Only on your own computer, never on the live site.';
+    if (!open || !wrapper || !isLocalTestHost(hostname)) return false;
+    open.classList.remove('hidden');
     open.onclick = () => {
         closeTestMenu(doc);
+        const settings = doc.getElementById('unified-settings-modal');
+        if (settings && !settings.classList.contains('hidden')) doc.defaultView?.app?.toggleSettings?.();
         const layer = doc.createElement('div');
         layer.id = 'pb-test-layer';
         layer.onclick = (event) => { if (event.target === layer) closeTestMenu(doc); };
@@ -103,6 +103,5 @@ export function ensureTestButton(onPick, doc = document, hostname = (typeof loca
         layer.appendChild(box);
         wrapper.appendChild(layer);
     };
-    sidebar.appendChild(open);
     return true;
 }

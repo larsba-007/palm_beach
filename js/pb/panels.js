@@ -9,12 +9,36 @@ import { prestigeOf } from '../rules/scoring.js';
 import { panelLayout, characterSprite, scaleSprite, luxuryFrontSprite, propertyFrontSprite } from './layout.js';
 
 import { DIAMOND_URL } from '../pb_assets.js';
-import { GOLD_MODES, goldVisible } from './options.js';
 export { DIAMOND_URL };
 
 // How the panels are drawn right now. During an auction (Lars, 10 Dec 2026) the left side is cleared except for
 // the names and character cards, and the auction is drawn under them by js/pb/auction_view.js (afterRender).
-const view = { goldMode: GOLD_MODES.PLAY, auction: false, afterRender: null };
+const view = { goldButtons: true, auction: false, afterRender: null };
+
+// Gold on screen (Lars, 10 Dec 2026): every player has a small HIDE button next to their gold. A click hides
+// that player's gold ("?") and the button turns to SHOW. The choice lasts for the match, also through auctions.
+const hiddenGold = new Set();
+export const goldHidden = (playerId) => hiddenGold.has(playerId);
+export function toggleGoldHidden(playerId) {
+    if (!hiddenGold.delete(playerId)) hiddenGold.add(playerId);
+    return hiddenGold.has(playerId);
+}
+export function resetGoldHidden() { hiddenGold.clear(); }
+/** The gold as written on screen: the number, or "?" when that player has pressed HIDE. */
+export const goldText = (player) => (hiddenGold.has(player.id) ? '?' : `${player.gold}`);
+
+/** The HIDE / SHOW button of one player (null where the view has no such buttons: the tutorial). */
+export function goldButton(game, player, doc) {
+    if (!view.goldButtons) return null;
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'pb-gold-toggle';
+    b.id = `pb-gold-toggle-${player.id}`;
+    b.textContent = hiddenGold.has(player.id) ? 'SHOW' : 'HIDE';
+    b.title = hiddenGold.has(player.id) ? `Show ${player.name}'s gold` : `Hide ${player.name}'s gold`;
+    b.onclick = () => { toggleGoldHidden(player.id); renderPalmBeachPanels(game, doc); };
+    return b;
+}
 export function setPanelView(patch) { Object.assign(view, patch); }
 export function getPanelView() { return { ...view }; }
 
@@ -102,7 +126,7 @@ export function renderPalmBeachPanels(game, doc = document) {
         panel.appendChild(diamonds);
 
         const stats = [
-            ['Gold', goldVisible(view.goldMode, false) ? `${f.gold}` : '?', 'pb-stat-gold', 'gold'],
+            ['Gold', goldText(player), 'pb-stat-gold', 'gold'],
             ['Prestige', `${f.prestige}`, 'pb-stat-prestige', 'prestige'],
             ['Re-rolls', `${f.rerolls}`, 'pb-stat-rerolls', 'rerolls']
         ];
@@ -112,6 +136,10 @@ export function renderPalmBeachPanels(game, doc = document) {
             const v = box(doc, `pb-stat-value ${className}`, { top, width: L.width, height: L.statRow }, value);
             v.id = `pb-${key}-${player.id}`;
             panel.appendChild(v);
+            if (key === 'gold') {
+                const toggle = goldButton(game, player, doc);
+                if (toggle) { Object.assign(toggle.style, { left: '88px', width: '54px', fontSize: '16px', top: `${top + 13}px` }); panel.appendChild(toggle); }
+            }
         });
 
         // Cards won, in true size: the Property Card first, then Luxury Cards in the order they were won.

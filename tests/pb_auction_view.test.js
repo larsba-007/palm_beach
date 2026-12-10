@@ -140,27 +140,30 @@ await check('The auction lies on the left side under the character cards: gold, 
     assert.match(panels, /if \(view\.auction\) \{ host\.appendChild\(panel\); continue; \}/, 'during an auction the panels show only the name and the character card');
 });
 
-await check('Gold on screen: shown while flipping and hidden in auctions by default; two tick boxes change that and exclude each other', async () => {
-    const O = await import('../js/pb/options.js');
-    assert.deepEqual(O.loadOptions(), { goldInAuctions: false, neverShowGold: false }, 'both boxes are off by default');
-    assert.equal(O.goldModeOf(), 'PLAY');
-    assert.deepEqual([O.goldVisible('PLAY', false), O.goldVisible('PLAY', true)], [true, false]);
-    assert.deepEqual([O.goldVisible('ALWAYS', false), O.goldVisible('ALWAYS', true)], [true, true]);
-    assert.deepEqual([O.goldVisible('NEVER', false), O.goldVisible('NEVER', true)], [false, false]);
-    assert.deepEqual(O.setOption('goldInAuctions', true), { goldInAuctions: true, neverShowGold: false });
-    assert.equal(O.goldModeOf(), 'ALWAYS');
-    assert.deepEqual(O.setOption('neverShowGold', true), { goldInAuctions: false, neverShowGold: true }, 'ticking one unticks the other');
-    assert.equal(O.goldModeOf(), 'NEVER');
-    assert.deepEqual(O.setOption('goldInAuctions', true), { goldInAuctions: true, neverShowGold: false });
-    O.setOption('goldInAuctions', false);
-    assert.equal(O.goldModeOf(), 'PLAY');
-    assert.throws(() => O.setOption('somethingElse', true), /Unknown option/);
-    assert.ok(fs.readFileSync('js/pb/options.js', 'utf8').includes("'palm_beach_options_v1'"), 'its own Palm Beach save key');
-    const html = fs.readFileSync('index.html', 'utf8');
-    assert.match(html, /id="pb-opt-goldInAuctions"[^>]*>.*SHOW GOLD DURING AUCTIONS/);
-    assert.match(html, /id="pb-opt-neverShowGold"[^>]*>.*NEVER SHOW GOLD/);
-    assert.match(fs.readFileSync('js/pb/panels.js', 'utf8'), /goldVisible\(view\.goldMode, false\) \? `\$\{f\.gold\}` : '\?'/, 'a hidden gold total shows as "?"');
-    assert.match(fs.readFileSync('js/pb/tutorial_view.js', 'utf8'), /setPanelView\(\{ goldMode: GOLD_MODES\.ALWAYS/, 'the tutorial always shows gold');
+await check('Gold on screen: every player has a HIDE button next to their gold; pressed, the gold shows "?" and the button says SHOW', async () => {
+    const P = await import('../js/pb/panels.js');
+    const { game } = newGame(['ROXANA', 'FLAGLER']);
+    P.resetGoldHidden();
+    assert.deepEqual(game.players.map(p => P.goldText(p)), ['5', '5'], 'a new match shows all gold');
+    assert.equal(P.toggleGoldHidden(1), true);
+    assert.deepEqual(game.players.map(p => P.goldText(p)), ['5', '?'], 'only that player\'s gold is hidden');
+    assert.equal(P.goldHidden(1), true);
+    assert.equal(P.toggleGoldHidden(1), false, 'the same button shows it again');
+    assert.equal(P.goldText(game.players[1]), '5');
+    P.toggleGoldHidden(0); P.resetGoldHidden();
+    assert.equal(P.goldHidden(0), false);
+    const panels = fs.readFileSync('js/pb/panels.js', 'utf8');
+    assert.match(panels, /b\.textContent = hiddenGold\.has\(player\.id\) \? 'SHOW' : 'HIDE';/);
+    assert.match(panels, /if \(!view\.goldButtons\) return null;/);
+    const view = fs.readFileSync('js/pb/auction_view.js', 'utf8');
+    assert.ok(view.includes('goldButton(game, player, doc)') && view.includes('`${goldText(player)} Au`'), 'the same button and the same hiding during an auction');
+    assert.match(view, /bidTurnText\(game, request, !goldHidden\(request\.playerId\)\)/, 'the turn line does not give hidden gold away');
+    assert.match(fs.readFileSync('js/game.js', 'utf8'), /resetGoldHidden\(\);\s*setPanelView\(\{ goldButtons: true/);
+    assert.match(fs.readFileSync('js/pb/tutorial_view.js', 'utf8'), /setPanelView\(\{ goldButtons: false/, 'the tutorial always shows gold and has no HIDE buttons');
+    // The tick boxes in the party menu are gone (Lars, 10 Dec 2026).
+    assert.ok(!fs.existsSync('js/pb/options.js'));
+    assert.ok(!/pb-opt-|SHOW GOLD DURING AUCTIONS|NEVER SHOW GOLD/.test(fs.readFileSync('index.html', 'utf8')));
+    assert.ok(fs.readFileSync('index.css', 'utf8').includes('.pb-gold-toggle {'));
 });
 
 await check('TEST menu: only on the maker\'s own computer; the shortcuts play by the rules to the chosen moment', async () => {
@@ -185,7 +188,12 @@ await check('TEST menu: only on the maker\'s own computer; the shortcuts play by
     assert.deepEqual(game.players.map(p => p.gold), [55, 55]);
     const match = fs.readFileSync('js/pb/match.js', 'utf8');
     assert.match(match, /if \(!guide\) ensureTestButton\(runTestAction\);/, 'never in the tutorial');
-    assert.match(fs.readFileSync('js/pb/test_menu.js', 'utf8'), /if \(!sidebar \|\| !wrapper \|\| !isLocalTestHost\(hostname\)\) return false;/, 'no button is created on any other address');
+    assert.match(fs.readFileSync('js/pb/test_menu.js', 'utf8'), /if \(!open \|\| !wrapper \|\| !isLocalTestHost\(hostname\)\) return false;\s*open\.classList\.remove\('hidden'\);/, 'the button stays hidden on any other address');
+    // The button sits in the settings popup, hidden until then: the table stays clean for screenshots.
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.match(html, /<button id="pb-test-btn" class="hidden /);
+    assert.ok(html.indexOf('id="pb-test-btn"') > html.indexOf('id="unified-settings-modal"') && html.indexOf('id="pb-test-btn"') < html.indexOf('id="settings-version-info"'));
+    assert.ok(!/#pb-test-btn[^{}]*\{/.test(fs.readFileSync('index.css', 'utf8')), 'no TEST button in the top line');
 });
 
 await check('After the Property Auction only the auctioned Property Card is left on the table, and none once it is won', async () => {

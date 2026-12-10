@@ -8,8 +8,7 @@ import { runPalmBeachMatch } from './match.js';
 import { renderPalmBeachTable } from './table.js';
 import { renderPalmBeachPanels } from './panels.js';
 import { setToastPace } from './effects.js';
-import { setPanelView } from './panels.js';
-import { GOLD_MODES } from './options.js';
+import { setPanelView, resetGoldHidden } from './panels.js';
 
 const BUBBLE_WIDTH = 900;
 // While a lesson runs, clicks on the game's own cards, popups and auction buttons are locked,
@@ -216,7 +215,8 @@ export async function runPalmBeachLesson(pb, { isCurrent = () => true } = {}) {
     pb.closeTutorial = () => screen.close();
     const guide = createLessonGuide(pb.lesson, screen);
     // The tutorial always shows gold, also during auctions: step 2.5 explains that you cannot bid more than you have.
-    setPanelView({ goldMode: GOLD_MODES.ALWAYS, auction: false, afterRender: null });
+    resetGoldHidden();
+    setPanelView({ goldButtons: false, auction: false, afterRender: null });
     renderPalmBeachTable(pb.game);
     renderPalmBeachPanels(pb.game);
     // If the learner leaves in the middle (RESIGN), the match simply stops and never comes back here:

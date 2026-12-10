@@ -12,12 +12,11 @@
 import { LUXURY_CARD_SPRITE_URL, PROPERTY_SPRITE_URL } from '../data.js';
 import { luxuryFrontSprite, propertyFrontSprite } from './layout.js';
 import { auctionTitle, cardLine, highBidLine, bidTurnText, bidChoices } from './messages.js';
-import { renderPalmBeachPanels, setPanelView, getPanelView } from './panels.js';
-import { goldVisible } from './options.js';
+import { renderPalmBeachPanels, setPanelView, goldButton, goldText, goldHidden } from './panels.js';
 
 // Sizes, in table pixels. The panel's own sizes (card, name) come from panelLayout() in layout.js.
 export const AUCTION_LAYOUT = Object.freeze({
-    goldTopGap: 12, goldHeight: 50,
+    goldTopGap: 12, goldHeight: 50, toggleWidth: 62,
     buttonHeight: 84, buttonGap: 10,
     infoGap: 28, titleHeight: 60, cardLineHeight: 46, amountHeight: 64, turnHeight: 46,
     cardGap: 14, cardSize: 800, hostWidth: 1117, hostBottom: 2128
@@ -57,8 +56,7 @@ function draw(game, doc, L) {
     const A = AUCTION_LAYOUT;
     const host = doc.getElementById('left-panel-cards');
     const auction = game.auction?.state || null;
-    const showGold = goldVisible(getPanelView().goldMode, true);
-    const P = auctionPlaces(L, showGold);
+    const P = auctionPlaces(L, true);
     const request = current.request;
     const choices = request ? bidChoices(request) : bidChoices({ highBid: auction?.highBid || 0, highBidder: auction?.highBidder ?? null, minBid: 1, maxBid: 0 });
 
@@ -72,11 +70,12 @@ function draw(game, doc, L) {
         panel.classList.toggle('pb-panel-highest', isHighest);
         panel.classList.toggle('pb-panel-out', !isIn);
 
-        if (showGold) {
-            const gold = at(el(doc, 'pb-auction-gold', `${player.gold} Au`), 0, P.goldTop, L.width, A.goldHeight);
-            gold.id = `pb-gold-${player.id}`;
-            panel.appendChild(gold);
-        }
+        // The player's gold with its HIDE / SHOW button (no button in the tutorial: the gold line is centred there).
+        const toggle = goldButton(game, player, doc);
+        const gold = at(el(doc, 'pb-auction-gold', `${goldText(player)} Au`), 0, P.goldTop, toggle ? L.width - A.toggleWidth - 6 : L.width, A.goldHeight);
+        gold.id = `pb-gold-${player.id}`;
+        panel.appendChild(gold);
+        if (toggle) { at(toggle, L.width - A.toggleWidth, P.goldTop + 8); panel.appendChild(toggle); }
 
         const group = at(el(doc, `pb-bid-group${isTurn ? ' pb-bid-group-turn' : ''}`), 0, P.buttonsTop, L.width, P.buttonsHeight);
         if (isTurn) group.id = 'pb-auction-buttons';       // the one set of buttons that can be clicked
@@ -117,7 +116,7 @@ function draw(game, doc, L) {
     const amount = at(el(doc, 'pb-auction-amount', highBidLine(game, auction)), 0, top, A.hostWidth, A.amountHeight); top += A.amountHeight;
     amount.id = 'pb-auction-amount';
     box.appendChild(amount);
-    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, showGold) : ''), 0, top, A.hostWidth, A.turnHeight);
+    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, !goldHidden(request.playerId)) : ''), 0, top, A.hostWidth, A.turnHeight);
     turn.id = 'pb-auction-turn';
     box.appendChild(turn);
 

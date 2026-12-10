@@ -556,9 +556,6 @@
             <div class="web-only absolute top-[1450px] left-[1830px] w-[700px] font-overpass font-light text-[28px] text-white/60 text-center uppercase leading-tight">PLAY THE GUIDED FIRST LEVEL TO LEARN THE RULES</div>
             <!-- PALM BEACH tutorial: opens the chapter list (js/pb/tutorial_menu.js). The Boca button above stays hidden. -->
             <div id="pb-tutorial-btn" onclick="app.openPalmBeachChapters()" class="web-only absolute top-[1280px] left-[1830px] w-[700px] h-[150px] rounded-full bg-white/15 border-4 border-white/60 font-overpass font-black text-[48px] text-white flex items-center justify-center cursor-pointer hover:scale-105 hover:border-[#F3C80D] transition-transform uppercase">TUTORIAL</div>
-            <!-- PALM BEACH: gold on screen (js/pb/options.js). Both are off by default: gold is shown while cards are flipped, hidden during auctions. -->
-            <div id="pb-opt-goldInAuctions" class="pb-option web-only" role="checkbox" aria-checked="false" tabindex="0" onclick="app.togglePalmBeachOption('goldInAuctions')"><span class="pb-option-box"></span>SHOW GOLD DURING AUCTIONS</div>
-            <div id="pb-opt-neverShowGold" class="pb-option web-only" role="checkbox" aria-checked="false" tabindex="0" onclick="app.togglePalmBeachOption('neverShowGold')"><span class="pb-option-box"></span>NEVER SHOW GOLD</div>
             <div id="pb-tutorial-caption" class="web-only absolute top-[1450px] left-[1830px] w-[700px] font-overpass font-light text-[28px] text-white/60 text-center uppercase leading-tight">LEARN PALM BEACH IN 5 MINUTES</div>
           </div>
 
@@ -991,6 +988,11 @@
           <!-- Report Bug -->
           <button class="font-overpass font-black text-[32px] text-white hover:text-[#F3C80D] transition-colors leading-none uppercase text-center py-4 px-4 rounded-2xl bg-white/10 border border-white/20 hover:border-[#F3C80D]/50 cursor-pointer steam-only" onclick="app.openBugReport(); app.toggleSettings()">
             Report Bug
+          </button>
+
+          <!-- PALM BEACH: TEST shortcuts. Shown only on the maker's own computer during a match (js/pb/test_menu.js). -->
+          <button id="pb-test-btn" class="hidden font-overpass font-black text-[32px] text-[#DA795A] hover:text-[#F3C80D] transition-colors leading-none uppercase text-center py-4 px-4 rounded-2xl bg-white/10 border border-[#DA795A]/60 hover:border-[#F3C80D]/50 cursor-pointer" title="Test shortcuts. Only on your own computer, never on the live site.">
+            TEST
           </button>
 
           <!-- Context Sensitive Exit Button -->

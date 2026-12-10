@@ -406,3 +406,9 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 
 **Checked in the browser:** dev: a 4-player auction with real clicks (bid, pass, OUT, win, panels come back), the party menu tick boxes, the TEST menu to GAME OVER, tutorial chapters 2, 3 and 4 played to the last bubble. Built version: the auction with the gold line on, and the GAME OVER screen. `npm run check`: all 24 pass (3 new checks). `dist-web` rebuilt: **Netlify and itch.io need a new upload.**
 **Not checked:** 2, 3 and 5 players on screen (the layout test covers the positions), NEVER SHOW GOLD on screen, the Property Auction on screen with real clicks, Safari/Firefox/iPad.
+
+## HIDE / SHOW button for gold; TEST moved into the settings popup (10 Dec 2026, asked by Lars)
+
+- **Gold:** the two tick boxes in the party menu are gone (and `js/pb/options.js` with them). Instead every player has a small **HIDE** button next to their gold, both in the panel and in the auction. Pressed, that player's gold shows "?" and the button says **SHOW**. Claude Code's choices, for Lars to confirm: one button per player (not one for everybody); all gold is shown when a match starts; a hidden player's turn line in the auction leaves out "YOU HAVE x Au"; the tutorial has no HIDE buttons. This replaces the "Gold on screen" part of the section above.
+- **TEST:** the orange TEST button is no longer in the top line. It is in the settings popup (cogwheel), left of LEAVE MATCH, still only on localhost and not in the tutorial. The table is clean for screenshots.
+- Checked in the browser (dev): HIDE and SHOW in a 4-player match, hidden gold in an auction, TEST from the settings popup (+50 Au and FINISH THIS ROUND). Not checked: 2, 3 and 5 players on screen, Safari/Firefox/iPad.

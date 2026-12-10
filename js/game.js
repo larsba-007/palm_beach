@@ -7,8 +7,7 @@ import { state } from './state.js';
 import { createPalmBeachGame, renderPalmBeachTable, clearPalmBeachTable } from './pb/table.js';
 import { renderPalmBeachPanels, clearPalmBeachPanels } from './pb/panels.js';
 import { runPalmBeachMatch, leavePalmBeachMatch } from './pb/match.js';
-import { setPanelView } from './pb/panels.js';
-import { goldModeOf } from './pb/options.js';
+import { setPanelView, resetGoldHidden } from './pb/panels.js';
 import { createLessonGame } from './pb/tutorial_engine.js';
 import { getLesson, nextLesson, TUTORIAL_LESSONS } from './pb/tutorial_lessons.js';
 import { runPalmBeachLesson } from './pb/tutorial_view.js';
@@ -442,8 +441,9 @@ export function initGame() {
     state.pb = null;
     if (state.mode !== 'TUTORIAL' && !state.activeGambitId) {
         state.pb = createPalmBeachGame(state.players);
-        // Gold on screen follows the two tick boxes in the party menu (js/pb/options.js).
-        setPanelView({ goldMode: goldModeOf(), auction: false, afterRender: null });
+        // Gold on screen: every player has a HIDE / SHOW button next to their gold (js/pb/panels.js). A new match shows all gold.
+        resetGoldHidden();
+        setPanelView({ goldButtons: true, auction: false, afterRender: null });
         if (typeof window !== 'undefined') window.pb = state.pb;
         // Draws the table and the panels again from the game (call after the game has changed).
         state.pb.refresh = () => {

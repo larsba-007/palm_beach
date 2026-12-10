@@ -17,7 +17,7 @@ Lars: change any text directly in this file, or tell Claude what to change.
 - Roxana's turns play by themselves. She is a script, not an AI.
 - No text goes away by itself: every bubble waits for a click. The game's own short messages ("ROUND 1: BRIGHT SHELL STARTS") stay twice as long as in a normal match.
 - Each chapter starts from its own fixed table. Chapters 3 and 4 jump ahead in the game ("A few rounds later").
-- Auctions (changed 10 Dec 2026): the auction lies on the left side under the character cards. Each player has the buttons +1 Au, +3 Au, +5 Au and PASS under their card; only the bidder whose turn it is has lit buttons. The bubble texts did not change. The tutorial always shows gold, also during auctions.
+- Auctions (changed 10 Dec 2026): the auction lies on the left side under the character cards. Each player has the buttons +1 Au, +3 Au, +5 Au and PASS under their card; only the bidder whose turn it is has lit buttons. The bubble texts did not change. The tutorial always shows gold, also during auctions, and has no HIDE buttons.
 - All numbers below follow the rules file (`docs/palm_beach/rules-palm-beach.md`): Block 3 Au, Atlantic 3–6 gives 6 Au, Lagoon 4–6 gives 8 Au, Waterfront 1 Diamond, 4 Diamonds = 1 Luxury Card, everyone starts with 5 Au.
 
 In the tables: **You** = the learner (Bright Shell). "Click" is what the learner must do. A row without a click is something the game shows by itself.
