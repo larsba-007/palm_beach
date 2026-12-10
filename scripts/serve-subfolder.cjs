@@ -1,4 +1,4 @@
-// Serves dist-web/ under a SUBFOLDER (http://localhost:4174/game/), the way itch.io hosts a web game.
+// Serves dist-web/ under a SUBFOLDER (http://localhost:4274/game/), the way itch.io hosts a web game.
 // Everything outside /game/ answers 404, so a picture that is asked for one level too high shows up as an error.
 // Run: node scripts/serve-subfolder.cjs   (after npm run build:web)
 const http = require('http');
@@ -7,7 +7,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', 'dist-web');
 const PREFIX = '/game/';
-const PORT = Number(process.env.PORT) || 4174;
+const PORT = Number(process.env.PORT) || 4274;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png',
     '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.aac': 'audio/aac', '.woff2': 'font/woff2', '.json': 'application/json' };
 

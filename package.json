@@ -10,11 +10,11 @@
   "scripts": {
     "dev": "vite",
     "dev:full": "vite --mode full",
-    "dev:web": "vite --mode web",
+    "dev:web": "vite --mode web --port 5273 --strictPort",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web",
     "preview": "vite preview",
-    "preview:web": "vite preview --outDir dist-web",
+    "preview:web": "vite preview --outDir dist-web --port 4273 --strictPort",
     "build:demo:win": "vite build && electron-builder --win --x64 -c.directories.output=dist/demo-game",
     "build:demo:mac": "vite build && electron-builder --mac --config electron-builder.demo.json",
     "build:full:win": "vite build --mode full && electron-builder --win --x64 -c.directories.output=dist/full-game",

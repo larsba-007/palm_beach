@@ -8,7 +8,7 @@
         "run",
         "dev:web"
       ],
-      "port": 5173
+      "port": 5273
     },
     {
       "name": "palm-beach-web-built",
@@ -17,7 +17,7 @@
         "run",
         "preview:web"
       ],
-      "port": 4173
+      "port": 4273
     },
     {
       "name": "palm-beach-web-subfolder",
@@ -25,7 +25,7 @@
       "runtimeArgs": [
         "scripts/serve-subfolder.cjs"
       ],
-      "port": 4174
+      "port": 4274
     }
   ]
 }

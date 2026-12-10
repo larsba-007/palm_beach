@@ -95,9 +95,9 @@ console.log('Running Web Edition regression tests...\n');
 // Test 6: Web build plumbing is separate from Steam builds
 {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.scripts['dev:web'], 'vite --mode web');
+    assert.equal(pkg.scripts['dev:web'], 'vite --mode web --port 5273 --strictPort');
     assert.equal(pkg.scripts['build:web'], 'vite build --mode web --outDir dist-web');
-    assert.equal(pkg.scripts['preview:web'], 'vite preview --outDir dist-web');
+    assert.equal(pkg.scripts['preview:web'], 'vite preview --outDir dist-web --port 4273 --strictPort');
 
     // Steam scripts must keep their exact commands
     assert.equal(pkg.scripts['build'], 'vite build');

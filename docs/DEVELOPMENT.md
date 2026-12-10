@@ -17,7 +17,7 @@ npm install
 
 | Command | What it does |
 |---|---|
-| `npm run dev:web` | **Web edition** for development, at http://localhost:5173 |
+| `npm run dev:web` | **Web edition** for development, at http://localhost:5273 (fixed, Palm Beach only) |
 | `npm run play:web` | The same, and opens the browser |
 | `npm run build:web` | Builds the web game into `dist-web/` |
 | `npm run play:web:build` | Builds `dist-web/` and opens that exact build |

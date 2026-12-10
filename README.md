@@ -25,7 +25,7 @@ npm install
 npm run dev:web
 ```
 
-Then open the address it prints (normally http://localhost:5173).
+Then open the address it prints (http://localhost:5273: Palm Beach has its own fixed number, so it never collides with Boca Raton on 5173).
 
 ## Check that nothing is broken
 

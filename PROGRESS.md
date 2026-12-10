@@ -416,3 +416,12 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 ## Prestige on top on a gold plate (10 Dec 2026, asked by Lars)
 
 In the player panels Prestige is now the first line under the Diamonds, on a gold plate with a blue border (as in the Boca Raton game), then Gold and Re-rolls. The HIDE / SHOW button has moved a little to the right, so there is space between the word GOLD and the button. Checked in the browser (dev, 4 players). Not checked: 2, 3 and 5 players, the built version.
+
+## Palm Beach has its own local addresses (10 Dec 2026, asked by Lars)
+
+So Palm Beach and Boca Raton never collide on the same computer (Boca keeps the standard 5173 / 4173):
+- http://localhost:5273/ : the working version (`npm run dev:web`)
+- http://localhost:4273/ : the built version from `dist-web` (`npm run preview:web`)
+- http://localhost:4274/game/ : the built version in a subfolder, like itch.io (`node scripts/serve-subfolder.cjs`)
+
+The numbers are fixed: if one is taken, the command stops with a message instead of moving to another number. All three show the same web edition. Older notes in this file that say 5173, 4173 or 4174 mean these.

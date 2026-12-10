@@ -20,7 +20,7 @@ The web edition runs in a browser with no Steam and no Electron. It is phase 1 o
 
 | Command | What it does |
 |---|---|
-| `npm run dev:web` | Starts the game for development at http://localhost:5173 |
+| `npm run dev:web` | Starts the game for development at http://localhost:5273 (fixed, Palm Beach only) |
 | `npm run build:web` | Builds the finished web game into **`dist-web/`** |
 | `npm run play:web:build` | Builds `dist-web/` and opens exactly that build in the browser |
 | `npm run check` | Tests, three builds, secret scan, Steam files in place |
