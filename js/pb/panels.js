@@ -126,19 +126,22 @@ export function renderPalmBeachPanels(game, doc = document) {
         panel.appendChild(diamonds);
 
         const stats = [
-            ['Gold', goldText(player), 'pb-stat-gold', 'gold'],
+            // Prestige first, on a gold plate with a blue border, as in the Boca Raton game (Lars, 10 Dec 2026).
             ['Prestige', `${f.prestige}`, 'pb-stat-prestige', 'prestige'],
+            ['Gold', goldText(player), 'pb-stat-gold', 'gold'],
             ['Re-rolls', `${f.rerolls}`, 'pb-stat-rerolls', 'rerolls']
         ];
         stats.forEach(([label, value, className, key], row) => {
             const top = L.statsTop + row * L.statRow;
-            panel.appendChild(box(doc, 'pb-stat-label', { top, width: L.width, height: L.statRow }, label));
+            if (key === 'prestige') panel.appendChild(box(doc, 'pb-stat-plate', { top: top + 2, width: L.width, height: L.statRow - 6 }));
+            panel.appendChild(box(doc, `pb-stat-label pb-stat-label-${key}`, { top, width: L.width, height: L.statRow }, label));
             const v = box(doc, `pb-stat-value ${className}`, { top, width: L.width, height: L.statRow }, value);
             v.id = `pb-${key}-${player.id}`;
             panel.appendChild(v);
             if (key === 'gold') {
                 const toggle = goldButton(game, player, doc);
-                if (toggle) { Object.assign(toggle.style, { left: '88px', width: '54px', fontSize: '16px', top: `${top + 13}px` }); panel.appendChild(toggle); }
+                if (toggle && value.length >= 3) v.style.fontSize = '34px';      // 100 Au or more: smaller, so it stays clear of the button
+                if (toggle) { Object.assign(toggle.style, { left: '104px', width: '48px', fontSize: '15px', top: `${top + 13}px` }); panel.appendChild(toggle); }
             }
         });
 
