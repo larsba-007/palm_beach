@@ -169,4 +169,16 @@ await check('The table has its own styles, and the Boca parts it replaces are sw
     assert.ok(html.includes('id="settings-cog-btn"') && html.includes('id="luxury-decks-title"'));
 });
 
+await check('Hosted in a subfolder (itch.io): no script reaches above the game folder for a picture or sound', () => {
+    const files = [];
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach(e => e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.js') && files.push(`${dir}/${e.name}`));
+    walk('js');
+    for (const file of files) {
+        const code = fs.readFileSync(file, 'utf8').split('\n').filter(line => !line.trim().startsWith('//')).join('\n');
+        assert.ok(!code.includes('../../assets/'), `${file}: "../../assets/" points one level above the game folder; name the file in js/pb_assets.js`);
+        // Files deeper than js/ must not build asset addresses themselves at all.
+        if (file.split('/').length > 2) assert.ok(!/new URL\([^)]*assets\//.test(code), `${file}: asset addresses belong in js/pb_assets.js`);
+    }
+});
+
 console.log('\nAll table layout checks passed.');

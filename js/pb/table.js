@@ -14,7 +14,8 @@ import {
     mapFrontSprite, mapBackSprite, luxuryFrontSprite, propertyFrontSprite, auctionMapFrontSprite
 } from './layout.js';
 
-export const PB_MAP_BACK_URL = new URL(/* @vite-ignore */ '../../assets/pb_map_cards_back.webp', import.meta.url).href;
+import { PB_MAP_BACK_URL } from '../pb_assets.js';
+export { PB_MAP_BACK_URL };
 
 /**
  * The Boca menu and draft give each player a character by its slot in the character picture (0-9).

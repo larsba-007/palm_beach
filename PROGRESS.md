@@ -357,3 +357,11 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 - Their locked cards now say **ONLY ACTIVE IN SOLO MODE** instead of "FULL GAME": in Open Draft, on the enlarged card and in the Compendium (`js/ui.js`, `pbSoloOnly`).
 - The question about a "look away" screen is closed: not needed.
 - Checked in the browser (Open Draft). `npm run check`: all 24 pass. `dist-web` rebuilt.
+
+## Hosting in a subfolder (itch.io) and RESIGN in the built version (10 Dec 2026)
+
+- **Fault:** hosted in a subfolder, `assets/pb_map_cards_back.webp` and `assets/diamond.webp` were asked for one level above the game folder (404). They were named in `js/pb/` with `../../assets/`.
+- **Fix:** both addresses moved to `js/pb_assets.js` with `../assets/`, like the other pictures. No other `../../assets/` or absolute `/assets/` paths are left in the build (the build makes the CSS and `index.html` ones relative). A new test guards this.
+- **New tool:** `node scripts/serve-subfolder.cjs` hosts `dist-web` at http://localhost:4174/game/ and answers 404 outside it, like itch.io (preview name `palm-beach-web-subfolder`).
+- **Second fault, built version only:** RESIGN sat half its width too far left, against REWARDS. The build dropped `translate: none`; it is now switched off through Tailwind's variable (`--tw-translate-x: 0`). Lesson: check layout changes in the BUILT version too, not only in dev.
+- Checked in the subfolder build: face-down cards and Diamonds show, every request stays inside `/game/`. `npm run check`: all 24 pass. `dist-web` rebuilt: **Netlify and itch.io need a new upload.**

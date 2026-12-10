@@ -8,7 +8,8 @@ import { diamondTradeCost } from '../rules/diamonds.js';
 import { prestigeOf } from '../rules/scoring.js';
 import { panelLayout, characterSprite, scaleSprite, luxuryFrontSprite, propertyFrontSprite } from './layout.js';
 
-export const DIAMOND_URL = new URL(/* @vite-ignore */ '../../assets/diamond.webp', import.meta.url).href;
+import { DIAMOND_URL } from '../pb_assets.js';
+export { DIAMOND_URL };
 
 function box(doc, className, { left = 0, top = 0, width, height }, text) {
     const el = doc.createElement('div');

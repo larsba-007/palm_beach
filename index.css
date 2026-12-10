@@ -2817,8 +2817,10 @@ input[type=range]::-webkit-slider-runnable-track {
     right: 243px;
     top: 56px;
     bottom: auto;
-    transform: none;
-    translate: none;        /* Tailwind centres this button with the "translate" property */
+    /* Tailwind centres this button with "translate: var(--tw-translate-x) ...": switch that off through its variable.
+       (Writing "translate: none" here is lost in the built version: the build merges it away, and RESIGN then
+       sits half its own width too far left, against REWARDS. Found 10 Dec 2026.) */
+    --tw-translate-x: 0;
     font-weight: 900;
     line-height: 48px;
 }
