@@ -1,13 +1,40 @@
-// Palm Beach table: the auction window (step 1.5).
-// Shows the card that is auctioned, the highest bid, who is still in, and the buttons for the bidder
-// whose turn it is. The rules of the auction are in js/rules/auction.js; this file only shows and asks.
+// Palm Beach table: the auction, on the left side of the table (Lars, 10 Dec 2026).
+// While a card is auctioned the left side shows only the names and character cards (js/pb/panels.js),
+// and this file draws the rest under them:
+//   under every character card: that player's gold (if the match shows it) and the bid buttons
+//                               +1 Au, +3 Au, +5 Au and PASS. Only the bidder whose turn it is has lit buttons.
+//   under the buttons:          the auction's name, the card's name, the highest bid and whose turn it is
+//   under that:                 the card that is auctioned, large.
+// The rules of the auction are in js/rules/auction.js; this file only shows and asks.
+// It is written as one separate part so the same auction can be moved to Boca Raton later.
 // Everything is placed with absolute pixels inside the scaled table (3840 x 2160 canvas).
 
 import { LUXURY_CARD_SPRITE_URL, PROPERTY_SPRITE_URL } from '../data.js';
 import { luxuryFrontSprite, propertyFrontSprite } from './layout.js';
-import { auctionTitle, cardLine, highBidText, bidTurnText, bidderStatuses, bidChoices } from './messages.js';
+import { auctionTitle, cardLine, highBidLine, bidTurnText, bidChoices } from './messages.js';
+import { renderPalmBeachPanels, setPanelView, getPanelView } from './panels.js';
+import { goldVisible } from './options.js';
 
-const CARD_SIZE = 640;
+// Sizes, in table pixels. The panel's own sizes (card, name) come from panelLayout() in layout.js.
+export const AUCTION_LAYOUT = Object.freeze({
+    goldTopGap: 12, goldHeight: 50,
+    buttonHeight: 84, buttonGap: 10,
+    infoGap: 28, titleHeight: 60, cardLineHeight: 46, amountHeight: 64, turnHeight: 46,
+    cardGap: 14, cardSize: 800, hostWidth: 1117, hostBottom: 2128
+});
+
+/** Where the auction's parts lie under the character cards (used by the drawing and by the tests). */
+export function auctionPlaces(L, showGold, A = AUCTION_LAYOUT) {
+    const goldTop = L.cardTop + L.cardHeight + A.goldTopGap;
+    const buttonsTop = showGold ? goldTop + A.goldHeight + 6 : goldTop + 4;
+    const buttonsHeight = 4 * A.buttonHeight + 3 * A.buttonGap;
+    const infoTop = L.top + buttonsTop + buttonsHeight + A.infoGap;            // in the host (#left-panel-cards)
+    const cardTop = infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight + A.cardGap;
+    const cardSize = Math.min(A.cardSize, A.hostBottom - cardTop);
+    return { goldTop, buttonsTop, buttonsHeight, infoTop, cardTop, cardSize, cardLeft: Math.round((A.hostWidth - cardSize) / 2) };
+}
+
+let current = null;     // the auction on screen: { kind, card, request, resolve }
 
 function el(doc, className, text) {
     const e = doc.createElement('div');
@@ -15,62 +42,107 @@ function el(doc, className, text) {
     if (text !== undefined) e.textContent = text;
     return e;
 }
+function at(e, left, top, width, height) {
+    e.style.position = 'absolute';
+    e.style.left = `${left}px`;
+    e.style.top = `${top}px`;
+    if (width !== undefined) e.style.width = `${width}px`;
+    if (height !== undefined) e.style.height = `${height}px`;
+    return e;
+}
 
-/** Opens the auction window for this card. */
-export function openAuction(game, kind, card, doc = document) {
-    closeAuction(doc);
-    const wrapper = doc.getElementById('board-wrapper');
-    if (!wrapper) return;
-    const layer = el(doc, '');
-    layer.id = 'pb-auction-layer';
-    const box = el(doc, 'v2-panel');
+/** Draws the auction under the freshly drawn panels. Called by renderPalmBeachPanels while an auction is open. */
+function draw(game, doc, L) {
+    if (!current) return;
+    const A = AUCTION_LAYOUT;
+    const host = doc.getElementById('left-panel-cards');
+    const auction = game.auction?.state || null;
+    const showGold = goldVisible(getPanelView().goldMode, true);
+    const P = auctionPlaces(L, showGold);
+    const request = current.request;
+    const choices = request ? bidChoices(request) : bidChoices({ highBid: auction?.highBid || 0, highBidder: auction?.highBidder ?? null, minBid: 1, maxBid: 0 });
+
+    for (const player of game.players) {
+        const panel = doc.getElementById(`pb-panel-${player.id}`);
+        if (!panel) continue;
+        const isTurn = !!request && request.playerId === player.id;
+        const isIn = !auction || auction.active.includes(player.id);
+        const isHighest = !!auction && auction.highBidder === player.id;
+        panel.classList.toggle('pb-panel-current', isTurn);
+        panel.classList.toggle('pb-panel-highest', isHighest);
+        panel.classList.toggle('pb-panel-out', !isIn);
+
+        if (showGold) {
+            const gold = at(el(doc, 'pb-auction-gold', `${player.gold} Au`), 0, P.goldTop, L.width, A.goldHeight);
+            gold.id = `pb-gold-${player.id}`;
+            panel.appendChild(gold);
+        }
+
+        const group = at(el(doc, `pb-bid-group${isTurn ? ' pb-bid-group-turn' : ''}`), 0, P.buttonsTop, L.width, P.buttonsHeight);
+        if (isTurn) group.id = 'pb-auction-buttons';       // the one set of buttons that can be clicked
+        if (!isIn) {
+            group.appendChild(at(el(doc, 'pb-bid-out', 'OUT'), 0, 0, L.width, P.buttonsHeight));
+        } else {
+            const answer = (value) => { const done = current?.resolve; if (isTurn && done) done(value); };
+            choices.forEach((choice, i) => {
+                const btn = doc.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pb-bid-btn';
+                at(btn, 0, i * (A.buttonHeight + A.buttonGap), L.width, A.buttonHeight);
+                btn.textContent = choice.label;
+                btn.disabled = !isTurn || !choice.enabled;
+                btn.dataset.amount = String(choice.amount);
+                btn.onclick = () => answer({ action: 'BID', amount: choice.amount });
+                group.appendChild(btn);
+            });
+            const pass = doc.createElement('button');
+            pass.type = 'button';
+            pass.className = 'pb-bid-btn pb-bid-btn-pass';
+            at(pass, 0, 3 * (A.buttonHeight + A.buttonGap), L.width, A.buttonHeight);
+            pass.textContent = 'PASS';
+            pass.disabled = !isTurn;
+            pass.dataset.action = 'PASS';
+            pass.onclick = () => answer({ action: 'PASS' });
+            group.appendChild(pass);
+        }
+        panel.appendChild(group);
+    }
+
+    // Under the buttons: the texts and the card.
+    const box = at(el(doc, ''), 0, P.infoTop, A.hostWidth, P.cardTop + P.cardSize - P.infoTop);
     box.id = 'pb-auction';
+    let top = 0;
+    box.appendChild(at(el(doc, 'pb-auction-title', auctionTitle(game, current.kind)), 0, top, A.hostWidth, A.titleHeight)); top += A.titleHeight;
+    box.appendChild(at(el(doc, 'pb-auction-cardline', cardLine(current.card)), 0, top, A.hostWidth, A.cardLineHeight)); top += A.cardLineHeight;
+    const amount = at(el(doc, 'pb-auction-amount', highBidLine(game, auction)), 0, top, A.hostWidth, A.amountHeight); top += A.amountHeight;
+    amount.id = 'pb-auction-amount';
+    box.appendChild(amount);
+    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, showGold) : ''), 0, top, A.hostWidth, A.turnHeight);
+    turn.id = 'pb-auction-turn';
+    box.appendChild(turn);
 
-    const picture = el(doc, 'pb-auction-card');
+    const picture = at(el(doc, 'pb-auction-card'), P.cardLeft, P.cardTop - P.infoTop, P.cardSize, P.cardSize);
     picture.id = 'pb-auction-card';
-    const f = CARD_SIZE / 250;
-    const sprite = kind === 'PROPERTY' ? propertyFrontSprite(card.id) : luxuryFrontSprite(card.spriteIndex);
+    const f = P.cardSize / 250;
+    const sprite = current.kind === 'PROPERTY' ? propertyFrontSprite(current.card.id) : luxuryFrontSprite(current.card.spriteIndex);
     const [w, h] = sprite.size.split(' ').map(v => parseFloat(v) * f);
-    picture.style.backgroundImage = `url('${kind === 'PROPERTY' ? PROPERTY_SPRITE_URL : LUXURY_CARD_SPRITE_URL}')`;
+    picture.style.backgroundImage = `url('${current.kind === 'PROPERTY' ? PROPERTY_SPRITE_URL : LUXURY_CARD_SPRITE_URL}')`;
     picture.style.backgroundSize = `${w}px ${h}px`;
     picture.style.backgroundPosition = `${sprite.x * f}px ${sprite.y * f}px`;
     box.appendChild(picture);
+    host.appendChild(box);
+}
 
-    box.appendChild(el(doc, 'pb-auction-title', auctionTitle(game, kind)));
-    box.appendChild(el(doc, 'pb-auction-cardline', cardLine(card)));
-    const amount = el(doc, 'pb-auction-amount'); amount.id = 'pb-auction-amount'; box.appendChild(amount);
-    const who = el(doc, 'pb-auction-who'); who.id = 'pb-auction-who'; box.appendChild(who);
-    const bidders = el(doc, 'pb-auction-bidders'); bidders.id = 'pb-auction-bidders'; box.appendChild(bidders);
-    const turn = el(doc, 'pb-auction-turn'); turn.id = 'pb-auction-turn'; box.appendChild(turn);
-    const buttons = el(doc, 'pb-auction-buttons'); buttons.id = 'pb-auction-buttons'; box.appendChild(buttons);
-
-    layer.appendChild(box);
-    wrapper.appendChild(layer);
-    updateAuction(game, doc);
+/** Starts showing the auction of this card. */
+export function openAuction(game, kind, card, doc = document) {
+    current = { kind, card, request: null, resolve: null };
+    setPanelView({ auction: true, afterRender: draw });
+    renderPalmBeachPanels(game, doc);
 }
 
 /** Shows the auction as it stands now (after a bid or a pass). */
 export function updateAuction(game, doc = document) {
-    const auction = game.auction?.state;
-    if (!auction || !doc.getElementById('pb-auction')) return;
-    const high = highBidText(game, auction);
-    doc.getElementById('pb-auction-amount').textContent = high.amount;
-    doc.getElementById('pb-auction-who').textContent = high.who;
-
-    const host = doc.getElementById('pb-auction-bidders');
-    host.innerHTML = '';
-    const list = bidderStatuses(game, auction);
-    const gap = 14;
-    const width = Math.min(270, Math.floor((1120 - (list.length - 1) * gap) / list.length));
-    list.forEach((b, i) => {
-        const chip = el(doc, `pb-bidder pb-bidder-${b.status.toLowerCase()}${b.isTurn ? ' pb-bidder-turn' : ''}`);
-        chip.style.left = `${i * (width + gap)}px`;
-        chip.style.width = `${width}px`;
-        chip.appendChild(el(doc, 'pb-bidder-name', b.name));
-        chip.appendChild(el(doc, 'pb-bidder-status', b.status === 'HIGHEST' ? `BID ${auction.highBid}` : b.status));
-        chip.appendChild(el(doc, 'pb-bidder-gold', `${b.gold} Au`));
-        host.appendChild(chip);
-    });
+    if (current) renderPalmBeachPanels(game, doc);
 }
 
 /**
@@ -78,38 +150,28 @@ export function updateAuction(game, doc = document) {
  * The buttons raise the highest bid by 1, 3 or 5 Au (the Boca system); a raise the player cannot afford is switched off.
  */
 export function askBid(request, game, doc = document) {
-    updateAuction(game, doc);
-    const turn = doc.getElementById('pb-auction-turn');
-    const buttons = doc.getElementById('pb-auction-buttons');
-    if (!turn || !buttons) return Promise.resolve({ action: 'PASS' });
-    turn.textContent = bidTurnText(game, request);
-    buttons.innerHTML = '';
+    if (!current || !doc.getElementById('left-panel-cards')) return Promise.resolve({ action: 'PASS' });
     return new Promise(resolve => {
-        const answer = (value) => { buttons.innerHTML = ''; turn.textContent = ''; resolve(value); };
-        bidChoices(request).forEach((choice, i) => {
-            const btn = doc.createElement('button');
-            btn.type = 'button';
-            btn.className = 'pb-bid-btn';
-            btn.style.left = `${i * 280}px`;
-            btn.disabled = !choice.enabled;
-            btn.dataset.amount = String(choice.amount);
-            btn.appendChild(el(doc, 'pb-bid-btn-label', choice.label));
-            btn.appendChild(el(doc, 'pb-bid-btn-hint', choice.hint));
-            btn.onclick = () => answer({ action: 'BID', amount: choice.amount });
-            buttons.appendChild(btn);
-        });
-        const pass = doc.createElement('button');
-        pass.type = 'button';
-        pass.className = 'pb-bid-btn pb-bid-btn-pass';
-        pass.style.left = `${3 * 280}px`;
-        pass.dataset.action = 'PASS';
-        pass.appendChild(el(doc, 'pb-bid-btn-label', 'PASS'));
-        pass.appendChild(el(doc, 'pb-bid-btn-hint', 'out of this auction'));
-        pass.onclick = () => answer({ action: 'PASS' });
-        buttons.appendChild(pass);
+        current.request = request;
+        current.resolve = (value) => {
+            if (!current) return;
+            current.request = null;
+            current.resolve = null;
+            renderPalmBeachPanels(game, doc);       // the buttons go dark until the next bidder is asked
+            resolve(value);
+        };
+        renderPalmBeachPanels(game, doc);
     });
 }
 
+/** Ends the auction view. The panels show only names and character cards until they are drawn again. */
 export function closeAuction(doc = document) {
-    doc.getElementById('pb-auction-layer')?.remove();
+    current = null;
+    setPanelView({ auction: false, afterRender: null });
+    doc.getElementById('pb-auction')?.remove();
+    doc.querySelectorAll('.pb-bid-group, .pb-auction-gold').forEach(e => e.remove());
+    doc.querySelectorAll('.pb-panel-highest, .pb-panel-out').forEach(e => e.classList.remove('pb-panel-highest', 'pb-panel-out'));
 }
+
+/** Is an auction on screen now? */
+export function auctionIsOpen() { return !!current; }

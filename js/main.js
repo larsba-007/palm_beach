@@ -4,6 +4,7 @@ import { GameConfig } from './config.js';
 import { state, loadProfile, saveProfile } from './state.js';
 import { enterPalmBeachTutorial } from './game.js';
 import { openChapterList, closeChapterList } from './pb/tutorial_menu.js';
+import { loadOptions, getOptions, setOption } from './pb/options.js';
 import { startGame, buyLuxury, nextTurn, startTurnCycle, processMove, triggerAuction, finalizePlayerSetup, initGame, handleFlip, auctionLoop, rotateAuctionTurn, assignBotCharacters, confirmReroll, cancelReroll, confirmResign, log, checkLineBonuses, handleGambit2Step10Progress } from './game.js';
 import { setupBoard, initPlayerCards, updateUI, updateCardVisuals, setupAuctionVisuals, animateCellFlip, flyTextAnimation, flyCardAnimation, rollDiceVisual, getCharacterCardStyle, flyTextAnimation as flyText, loadHighScores, getLuxuryCardStyle, playAuctionBonuses, animateAuctionWin, highlightBotButton, animateJaegaSetup, updateAuctionUI, renderNewsFeed, renderCharacterGrid, selectGalleryItem, openCharacterGallery, openBotGallery, openCompendiumCharacter, openCompendiumVisitor, showGambitBrief, closeGambitBrief, showGambitObjectivesModal, closeGambitObjectivesModal, showObjectiveImpossibleModal, closeObjectiveImpossibleModal, quitFromImpossibleObjective, showCompendium, closeCompendium, setCompendiumTab, setCompendiumMenuState, runTutorialStep, dismissLandmarkDossier, showLandmarkDossier, showResignModal, closeResignModal, showAbout, closeAbout, renderPropertyCompendium, selectPropertyItem, renderCompendiumCharacterCard, renderCompendiumVisitorCard } from './ui.js';
 import { AchievementManager } from './AchievementManager.js';
@@ -5075,6 +5076,20 @@ const app = {
         openChapterList(document.getElementById('panel-2-setup'), (lessonId) => app.startPalmBeachTutorial(lessonId));
     },
     closePalmBeachChapters: () => closeChapterList(),
+    // PALM BEACH: the two "gold on screen" tick boxes in the party menu (js/pb/options.js).
+    togglePalmBeachOption: (name) => {
+        setOption(name, !getOptions()[name]);
+        app.showPalmBeachOptions();
+    },
+    showPalmBeachOptions: () => {
+        const options = getOptions();
+        for (const name of Object.keys(options)) {
+            const box = document.getElementById(`pb-opt-${name}`);
+            if (!box) continue;
+            box.classList.toggle('pb-option-on', options[name]);
+            box.setAttribute('aria-checked', String(options[name]));
+        }
+    },
 
     startWebTutorial: () => {
         // Hide the party menu first: while it is open, setVariation/setSetupMode apply the custom-match
@@ -6199,4 +6214,5 @@ document.addEventListener('click', (e) => {
     }
 }, true); // Important: 'true' enables Capturing Mode so we intercept the click BEFORE standard UI stopPropagation() happens
 
-
+// PALM BEACH: show the saved "gold on screen" choices in the party menu.
+if (typeof document !== 'undefined') { loadOptions(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => app.showPalmBeachOptions()); else app.showPalmBeachOptions(); }

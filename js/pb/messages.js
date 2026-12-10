@@ -59,7 +59,7 @@ export function bidChoices(request) {
         return {
             step,
             amount,
-            label: first ? `BID ${amount}` : `RAISE +${step}`,
+            label: `+${step} Au`,          // Lars, 10 Dec 2026: the same simple buttons for the first bid and for a raise
             hint: `${amount} Au`,
             enabled: amount >= request.minBid && amount <= request.maxBid
         };
@@ -79,8 +79,16 @@ export function highBidText(game, auction) {
     return { amount: `${auction.highBid} Au`, who: `Highest bid: ${nameOf(game, auction.highBidder)}` };
 }
 
-export function bidTurnText(game, request) {
-    return `${nameOf(game, request.playerId).toUpperCase()}: BID OR PASS. YOU HAVE ${request.maxBid} Au.`;
+/** The one line under the auction's name: the highest bid and who holds it. */
+export function highBidLine(game, auction) {
+    if (!auction || auction.highBidder === null) return 'NO BID YET · THE LOWEST BID IS 1 Au';
+    return `HIGHEST BID: ${auction.highBid} Au · ${nameOf(game, auction.highBidder).toUpperCase()}`;
+}
+
+/** Whose turn it is to bid. The player's gold is named only when the match shows gold during auctions. */
+export function bidTurnText(game, request, showGold = true) {
+    const name = nameOf(game, request.playerId).toUpperCase();
+    return showGold ? `${name}: BID OR PASS. YOU HAVE ${request.maxBid} Au.` : `${name}: BID OR PASS.`;
 }
 
 /** One line per player in bidding order: still in, passed, or holding the highest bid. */

@@ -17,6 +17,7 @@ Lars: change any text directly in this file, or tell Claude what to change.
 - Roxana's turns play by themselves. She is a script, not an AI.
 - No text goes away by itself: every bubble waits for a click. The game's own short messages ("ROUND 1: BRIGHT SHELL STARTS") stay twice as long as in a normal match.
 - Each chapter starts from its own fixed table. Chapters 3 and 4 jump ahead in the game ("A few rounds later").
+- Auctions (changed 10 Dec 2026): the auction lies on the left side under the character cards. Each player has the buttons +1 Au, +3 Au, +5 Au and PASS under their card; only the bidder whose turn it is has lit buttons. The bubble texts did not change. The tutorial always shows gold, also during auctions.
 - All numbers below follow the rules file (`docs/palm_beach/rules-palm-beach.md`): Block 3 Au, Atlantic 3–6 gives 6 Au, Lagoon 4–6 gives 8 Au, Waterfront 1 Diamond, 4 Diamonds = 1 Luxury Card, everyone starts with 5 Au.
 
 In the tables: **You** = the learner (Bright Shell). "Click" is what the learner must do. A row without a click is something the game shows by itself.
@@ -56,11 +57,11 @@ In the tables: **You** = the learner (Bright Shell). "Click" is what the learner
 | # | Bubble text | Points at | Click / what happens | After |
 |---|---|---|---|---|
 | 2.1 | Every round ends with an auction. The Luxury Card is turned face up: a Sports Car, worth 2 Prestige Points. | The Sports Car | Click NEXT | |
-| 2.2 | The start player bids first. The lowest bid is 1 Au. | The BID 1 button | Click BID 1 | Bid: you 1 |
-| 2.3 | Roxana raises to 4 Au. Now you raise or pass. If you pass, you are out of this auction. | The bid window | Click NEXT | Bid: Roxana 4 |
-| 2.4 | Raise by 3. | The RAISE +3 button | Click RAISE +3 | Bid: you 7 |
-| 2.5 | Roxana raises to 8 Au. You can never bid more gold than you have, and neither can she. | Both players' gold | Click NEXT | Bid: Roxana 8 |
-| 2.6 | Raise by 1. | The RAISE +1 button | Click RAISE +1. Roxana passes | Bid: you 9 |
+| 2.2 | The start player bids first. The lowest bid is 1 Au. | Your +1 Au button | Click +1 Au | Bid: you 1 |
+| 2.3 | Roxana raises to 4 Au. Now you raise or pass. If you pass, you are out of this auction. | The auction texts and the card, under the character cards | Click NEXT | Bid: Roxana 4 |
+| 2.4 | Raise by 3. | Your +3 Au button | Click +3 Au | Bid: you 7 |
+| 2.5 | Roxana raises to 8 Au. You can never bid more gold than you have, and neither can she. | Both players' gold, under their character cards | Click NEXT | Bid: Roxana 8 |
+| 2.6 | Raise by 1. | Your +1 Au button | Click +1 Au. Roxana passes | Bid: you 9 |
 | 2.7 | Sold! You pay 9 Au to the Bank and take the card. | Your panel, where the card lands | Click NEXT | You 18 Au, 2 Prestige Points |
 | 2.8 | Gold is only for bidding. At the end, Prestige Points decide who wins. | Your Prestige Points | Click NEXT | |
 
@@ -98,12 +99,12 @@ In the tables: **You** = the learner (Bright Shell). "Click" is what the learner
 | 4.6 | Missed. The Tiger gave you re-rolls: use one. | The RE-ROLL button | Click RE-ROLL. You roll 6: it flips | You 28 Au, 1 re-roll |
 | 4.7 | (no bubble) | | Roxana flips a Waterfront card | Roxana 1 Diamond |
 | 4.8 | Flip the last card. | The other Waterfront card | Click the Waterfront card | You 1 Diamond |
-| 4.9 | The last Luxury Card: Shoes, 1 Prestige Point. You may pass, and save your gold for the Property. | The PASS button | Click PASS. Roxana bids 1 Au and takes the Shoes | Roxana 4 Prestige Points, 11 Au |
+| 4.9 | The last Luxury Card: Shoes, 1 Prestige Point. You may pass, and save your gold for the Property. | Your PASS button | Click PASS. Roxana bids 1 Au and takes the Shoes | Roxana 4 Prestige Points, 11 Au |
 | 4.10 | Now the Auction Map Card is flipped: Spanish River Park, worth 2 Prestige Points. | The Auction Map Card | Click NEXT. The other two Property Cards leave | |
 | 4.11 | Some characters collect gold before "their" property is sold. Roxana takes 10 Au. | Roxana's character card | Click NEXT | Roxana 21 Au |
-| 4.12 | You need this card to win. Open with 5 Au. | The BID 5 button | Click BID 5. Roxana raises to 10 | Bid: Roxana 10 |
-| 4.13 | Raise by 5 again. | The RAISE +5 button | Click RAISE +5. Roxana raises to 20 | Bid: Roxana 20 |
-| 4.14 | Roxana has 21 Au. Bid 21 and she cannot go higher. | The RAISE +1 button | Click RAISE +1. Roxana passes | You 7 Au, 5 Prestige Points |
+| 4.12 | You need this card to win. Open with 5 Au. | Your +5 Au button | Click +5 Au. Roxana raises to 10 | Bid: Roxana 10 |
+| 4.13 | Raise by 5 again. | Your +5 Au button | Click +5 Au. Roxana raises to 20 | Bid: Roxana 20 |
+| 4.14 | Roxana has 21 Au. Bid 21 and she cannot go higher. | Your +1 Au button | Click +1 Au. Roxana passes | You 7 Au, 5 Prestige Points |
 | 4.15 | The game is over. You have 5 Prestige Points and Roxana has 4: you win! | The final scoring screen | Click NEXT | |
 | 4.16 | On a tie, the player with the Property Card wins. After that, the most gold left. | The final scoring screen | Click NEXT | |
 | 4.17 | That is all of Palm Beach. Gather your friends! | The final scoring screen | Buttons: PLAY A REAL GAME (goes to the party menu) · CHAPTERS (the party menu with the chapter list open) | |

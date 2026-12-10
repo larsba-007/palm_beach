@@ -269,7 +269,7 @@ await check('The bubble stands beside the thing it points at, and never leaves t
 await check('The tutorial uses the game through the match\'s one "ask the player" point; a normal match is unchanged', () => {
     const match = fs.readFileSync('js/pb/match.js', 'utf8');
     assert.match(match, /play = playGame, guide = null/);
-    assert.match(match, /if \(!guide\) return askOnScreen\(request\);/);
+    assert.match(match, /if \(!guide\) \{\s*if \(fast\) return testAnswer\(request, game\);[\s\S]{0,400}askOnScreen\(request\)\.then/);
     const engine = fs.readFileSync('js/pb/tutorial_engine.js', 'utf8');
     assert.ok(!/document\.|window\./.test(engine), 'the tutorial engine has no screen code');
     assert.ok(!/minRoll|START_GOLD|gold \+=|gold -=/.test(engine), 'and copies no rule');

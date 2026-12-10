@@ -8,11 +8,13 @@ import { runPalmBeachMatch } from './match.js';
 import { renderPalmBeachTable } from './table.js';
 import { renderPalmBeachPanels } from './panels.js';
 import { setToastPace } from './effects.js';
+import { setPanelView } from './panels.js';
+import { GOLD_MODES } from './options.js';
 
 const BUBBLE_WIDTH = 900;
 // While a lesson runs, clicks on the game's own cards, popups and auction buttons are locked,
 // except for the one thing the learner is asked to click.
-const LOCKED_AREAS = '#grid-container, #pb-dialog-layer, #pb-auction-layer, #pb-luxury-column, #pb-final-layer';
+const LOCKED_AREAS = '#grid-container, #pb-dialog-layer, #left-panel-cards, #pb-luxury-column, #pb-final-layer';
 
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -32,7 +34,7 @@ export function targetSelector(point, game) {
         case 'luxury': return `.pb-luxury-card[data-round="${game.round}"]`;
         case 'auction': return '#pb-auction';
         case 'auction-card': return '#pb-auction-card';
-        case 'auction-bidders': return '#pb-auction-bidders';
+        case 'auction-bidders': return '.pb-auction-gold';       // both players' gold under their character cards
         case 'auction-map': return '#pb-auction-map';
         case 'properties': return '.pb-property-card';
         case 'won': return `#pb-panel-${seat} .pb-won-card`;
@@ -171,7 +173,10 @@ export function createTutorialScreen(lesson, doc = document) {
         /** A bubble that points at the one thing the learner may click. */
         prompt(step, answer) {
             const selector = clickSelector(step, answer);
-            const drawn = draw(step, selector, { nextButton: false });
+            // A bid button lies in the narrow column under the character card: the bubble goes beside it,
+            // over the board, so it hides neither the other buttons nor the auction texts.
+            const bidStep = step.do && (step.do.bid !== undefined || step.do.pass !== undefined);
+            const drawn = draw(bidStep && !step.side ? { ...step, side: 'right' } : step, selector, { nextButton: false });
             allowed = drawn ? drawn.el : null;
             if (drawn && !drawn.el) console.error(`[Palm Beach tutorial] Step ${step.id}: nothing to click (${selector}).`);
         },
@@ -210,6 +215,8 @@ export async function runPalmBeachLesson(pb, { isCurrent = () => true } = {}) {
     const screen = createTutorialScreen(pb.lesson);
     pb.closeTutorial = () => screen.close();
     const guide = createLessonGuide(pb.lesson, screen);
+    // The tutorial always shows gold, also during auctions: step 2.5 explains that you cannot bid more than you have.
+    setPanelView({ goldMode: GOLD_MODES.ALWAYS, auction: false, afterRender: null });
     renderPalmBeachTable(pb.game);
     renderPalmBeachPanels(pb.game);
     // If the learner leaves in the middle (RESIGN), the match simply stops and never comes back here:

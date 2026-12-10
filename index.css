@@ -3297,141 +3297,133 @@ input[type=range]::-webkit-slider-runnable-track {
     content: '\2605\00a0';
 }
 
-/* ---- Palm Beach auction window (js/pb/auction_view.js) ----------------------------------------- */
-#pb-auction-layer {
-    position: absolute;
-    left: 1150px;
-    top: 0;
-    width: 2680px;
-    height: 2160px;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 1250;
-}
-#pb-auction {
-    position: absolute;
-    left: 125px;
-    top: 430px;
-    width: 2000px;
-    height: 1040px;
-    background-color: rgba(38, 56, 92, 0.94);
-    font-family: 'Overpass', sans-serif;
-    color: #ffffff;
-}
+/* ---- Palm Beach auction, on the left side under the character cards (js/pb/auction_view.js) ----- */
+#pb-auction { font-family: 'Overpass', sans-serif; color: #ffffff; text-align: center; }
+.pb-auction-title { font-weight: 900; font-size: 48px; line-height: 60px; letter-spacing: 0.08em; color: #F3C80D; white-space: nowrap; }
+.pb-auction-cardline { font-weight: 700; font-size: 34px; line-height: 46px; letter-spacing: 0.04em; white-space: nowrap; }
+.pb-auction-amount { font-weight: 900; font-size: 44px; line-height: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-auction-turn { font-weight: 400; font-size: 32px; line-height: 46px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pb-auction-card {
-    position: absolute;
-    left: 80px;
-    top: 200px;
-    width: 640px;
-    height: 640px;
     background-repeat: no-repeat;
     background-color: #ffffff;
-    border-radius: 14px;
-    border: 3px solid #F3C80D;
-    box-shadow: 0 0 60px rgba(243, 200, 13, 0.5), 0 25px 60px rgba(0, 0, 0, 0.5);
-}
-.pb-auction-title {
-    position: absolute;
-    left: 80px;
-    top: 60px;
-    width: 1840px;
-    font-weight: 900;
-    font-size: 64px;
-    line-height: 80px;
-    letter-spacing: 0.08em;
-    color: #F3C80D;
-}
-.pb-auction-cardline {
-    position: absolute;
-    left: 800px;
-    top: 200px;
-    width: 1120px;
-    font-weight: 700;
-    font-size: 44px;
-    line-height: 56px;
-    letter-spacing: 0.04em;
-}
-.pb-auction-amount {
-    position: absolute;
-    left: 800px;
-    top: 280px;
-    width: 1120px;
-    font-weight: 900;
-    font-size: 120px;
-    line-height: 140px;
-    color: #F3C80D;
-}
-.pb-auction-who {
-    position: absolute;
-    left: 800px;
-    top: 420px;
-    width: 1120px;
-    font-weight: 300;
-    font-size: 44px;
-    line-height: 56px;
-}
-.pb-auction-bidders {
-    position: absolute;
-    left: 800px;
-    top: 510px;
-    width: 1120px;
-    height: 150px;
-}
-.pb-bidder {
-    position: absolute;
-    top: 0;
-    height: 150px;
-    box-sizing: border-box;
     border-radius: 16px;
+    border: 3px solid #F3C80D;
+    box-sizing: border-box;
+    box-shadow: 0 0 60px rgba(243, 200, 13, 0.45), 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+.pb-auction-gold { font-weight: 900; font-size: 40px; line-height: 50px; text-align: center; color: #F3C80D; }
+/* The bid buttons under every character card. Dark for everyone except the bidder whose turn it is. */
+.pb-bid-btn {
+    box-sizing: border-box;
+    border-radius: 18px;
     border: 3px solid rgba(255, 255, 255, 0.25);
     background: rgba(255, 255, 255, 0.08);
-    text-align: center;
-    overflow: hidden;
+    color: rgba(255, 255, 255, 0.4);
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 38px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    padding: 0;
+    cursor: default;
 }
-.pb-bidder-name { font-weight: 900; font-size: 30px; line-height: 50px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
-.pb-bidder-status { font-weight: 900; font-size: 34px; line-height: 46px; }
-.pb-bidder-gold { font-weight: 300; font-size: 28px; line-height: 40px; color: #F3C80D; }
-.pb-bidder-passed { opacity: 0.4; }
-.pb-bidder-highest { border-color: #F3C80D; background: rgba(243, 200, 13, 0.18); }
-.pb-bidder-turn { border-color: #ffffff; box-shadow: 0 0 0 5px #ffffff; }
-.pb-auction-turn {
+.pb-bid-group-turn .pb-bid-btn:not(:disabled) { background: #F3C80D; border-color: #F3C80D; color: #0f172a; cursor: pointer; box-shadow: 0 0 26px rgba(243, 200, 13, 0.55); }
+.pb-bid-group-turn .pb-bid-btn:not(:disabled):hover { background: #ffd92e; }
+.pb-bid-group-turn .pb-bid-btn-pass:not(:disabled) { background: rgba(255, 255, 255, 0.16); border-color: #ffffff; color: #ffffff; box-shadow: none; }
+.pb-bid-group-turn .pb-bid-btn-pass:not(:disabled):hover { background: rgba(255, 255, 255, 0.32); }
+/* A raise the bidder cannot afford: crossed out, so it is clear why it is dark. */
+.pb-bid-group-turn .pb-bid-btn:disabled { text-decoration: line-through; }
+.pb-bid-out { font-weight: 900; font-size: 44px; line-height: 84px; letter-spacing: 0.12em; text-align: center; color: rgba(255, 255, 255, 0.45); }
+.pb-panel-out .pb-panel-card { filter: grayscale(1) brightness(0.55); }
+.pb-panel-highest .pb-panel-card { outline: 6px solid #F3C80D; }
+
+/* ---- Palm Beach party menu: the two "gold on screen" tick boxes (js/pb/options.js) ---------------- */
+.pb-option {
     position: absolute;
-    left: 800px;
-    top: 700px;
-    width: 1120px;
+    left: 520px;
+    width: 960px;
+    height: 80px;
+    box-sizing: border-box;
+    padding-left: 110px;
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 34px;
+    line-height: 80px;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    user-select: none;
+}
+#pb-opt-goldInAuctions { top: 1020px; }
+#pb-opt-neverShowGold { top: 1120px; }
+.pb-option-box {
+    position: absolute;
+    left: 20px;
+    top: 8px;
+    width: 64px;
+    height: 64px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    border: 4px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.12);
+}
+.pb-option:hover .pb-option-box { border-color: #F3C80D; }
+.pb-option-on .pb-option-box { background: #F3C80D; border-color: #F3C80D; }
+.pb-option-on .pb-option-box::after {
+    content: '\2713';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    font-size: 48px;
+    line-height: 56px;
+    text-align: center;
+    color: #0f172a;
+}
+
+/* ---- Palm Beach TEST menu (js/pb/test_menu.js): exists on the maker's own computer only ----------- */
+#pb-test-btn {
+    position: absolute;
+    top: 62px;
+    right: 1085px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 2px solid #DA795A;
+    background: rgba(218, 121, 90, 0.2);
+    color: #DA795A;
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 36px;
+    cursor: pointer;
+    z-index: 50;
+}
+#pb-test-btn:hover { background: #DA795A; color: #0f172a; }
+#pb-test-layer { position: absolute; left: 0; top: 0; width: 3830px; height: 2160px; background: rgba(0, 0, 0, 0.6); z-index: 2400; }
+#pb-test { position: absolute; left: 1320px; top: 560px; width: 1200px; height: 960px; background-color: rgba(38, 56, 92, 0.97); font-family: 'Overpass', sans-serif; color: #ffffff; }
+.pb-test-title { position: absolute; left: 0; top: 50px; width: 1200px; font-weight: 900; font-size: 40px; line-height: 60px; letter-spacing: 0.08em; text-align: center; color: #DA795A; }
+.pb-test-action {
+    position: absolute;
+    left: 100px;
+    width: 1000px;
+    height: 126px;
+    border-radius: 22px;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-family: 'Overpass', sans-serif;
     font-weight: 900;
     font-size: 40px;
     line-height: 56px;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.pb-auction-buttons {
-    position: absolute;
-    left: 800px;
-    top: 790px;
-    width: 1120px;
-    height: 170px;
-}
-.pb-bid-btn {
-    position: absolute;
-    top: 0;
-    width: 260px;
-    height: 170px;
-    border-radius: 24px;
-    border: 4px solid #F3C80D;
-    background: #F3C80D;
-    color: #0f172a;
-    font-family: 'Overpass', sans-serif;
     cursor: pointer;
     padding: 0;
 }
-.pb-bid-btn:hover { background: #ffd92e; }
-.pb-bid-btn:disabled { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.35); cursor: not-allowed; }
-.pb-bid-btn-pass { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.6); color: #ffffff; }
-.pb-bid-btn-pass:hover { background: rgba(255, 255, 255, 0.28); }
-.pb-bid-btn-label { font-weight: 900; font-size: 42px; line-height: 60px; letter-spacing: 0.04em; pointer-events: none; }
-.pb-bid-btn-hint { font-weight: 400; font-size: 28px; line-height: 36px; pointer-events: none; }
+.pb-test-action span { display: block; font-weight: 300; font-size: 26px; line-height: 32px; color: rgba(255, 255, 255, 0.75); pointer-events: none; }
+.pb-test-action:hover { border-color: #F3C80D; background: rgba(255, 255, 255, 0.24); }
+.pb-test-close { position: absolute; left: 400px; top: 800px; width: 400px; height: 100px; border-radius: 50px; border: 3px solid rgba(255, 255, 255, 0.5); background: transparent; color: #ffffff; font-family: 'Overpass', sans-serif; font-weight: 900; font-size: 36px; cursor: pointer; }
+.pb-test-close:hover { border-color: #ffffff; }
 
 /* ---- Palm Beach final scoring screen and cheat sheet (js/pb/end_screen.js) ---------------------- */
 #pb-final-layer,

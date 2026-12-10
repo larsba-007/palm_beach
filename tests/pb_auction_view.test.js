@@ -10,10 +10,11 @@ await check('Bid buttons use the Boca system: raise the highest bid by 1, 3 or 5
     assert.deepEqual([...M.RAISE_STEPS], [1, 3, 5]);
     // Nobody has bid yet: the buttons are opening bids of 1, 3 and 5 Au.
     const first = M.bidChoices({ highBid: 0, highBidder: null, minBid: 1, maxBid: 20 });
-    assert.deepEqual(first.map(c => [c.label, c.amount, c.enabled]), [['BID 1', 1, true], ['BID 3', 3, true], ['BID 5', 5, true]]);
+    assert.deepEqual(first.map(c => [c.label, c.amount, c.enabled]), [['+1 Au', 1, true], ['+3 Au', 3, true], ['+5 Au', 5, true]]);
     // The highest bid is 7: the buttons bid 8, 10 and 12.
     const raise = M.bidChoices({ highBid: 7, highBidder: 2, minBid: 8, maxBid: 20 });
-    assert.deepEqual(raise.map(c => [c.label, c.amount, c.hint]), [['RAISE +1', 8, '8 Au'], ['RAISE +3', 10, '10 Au'], ['RAISE +5', 12, '12 Au']]);
+    assert.deepEqual(raise.map(c => [c.label, c.amount, c.hint]), [['+1 Au', 8, '8 Au'], ['+3 Au', 10, '10 Au'], ['+5 Au', 12, '12 Au']]);
+    // Lars, 10 Dec 2026: the same simple labels for the first bid and for a raise.
     assert.ok(raise.every(c => c.amount >= 8), 'every raise is at least 1 Au more');
 });
 
@@ -51,6 +52,11 @@ await check('The auction window says what is auctioned, the highest bid, who is 
     assert.deepEqual(M.highBidText(game, auction), { amount: '3 Au', who: 'Highest bid: P3' });
     assert.deepEqual(M.bidderStatuses(game, auction).map(b => [b.name, b.status, b.isTurn]), [['P3', 'HIGHEST', false], ['P1', 'PASSED', false], ['P2', 'IN', true]]);
     assert.equal(M.bidTurnText(game, { playerId: 1, maxBid: 5 }), 'P2: BID OR PASS. YOU HAVE 5 Au.');
+    // With gold hidden during auctions the line does not give the bidder's gold away.
+    assert.equal(M.bidTurnText(game, { playerId: 1, maxBid: 5 }, false), 'P2: BID OR PASS.');
+    assert.equal(M.highBidLine(game, auction), 'HIGHEST BID: 3 Au · P3');
+    assert.equal(M.highBidLine(game, R.createAuction([0, 1])), 'NO BID YET · THE LOWEST BID IS 1 Au');
+    assert.equal(M.highBidLine(game, null), 'NO BID YET · THE LOWEST BID IS 1 Au');
 });
 
 await check('Messages for a won card, an unsold card, a forced pass and the end of the game', () => {
@@ -105,9 +111,81 @@ await check('The auction window is wired to the engine: it asks the bidder, and 
     assert.ok(!/STEP 1\.5/i.test(match.replace(/\/\/.*$/gm, '')), 'no "comes in step 1.5" message is left on screen');
     const view = fs.readFileSync('js/pb/auction_view.js', 'utf8');
     assert.ok(!/\.gold\s*[+\-]=|placeBid|passBid/.test(view), 'the window decides nothing: paying and the bidding rules stay in the engine');
-    assert.match(view, /btn\.disabled = !choice\.enabled/);
+    assert.match(view, /btn\.disabled = !isTurn \|\| !choice\.enabled/, 'only the bidder whose turn it is has live buttons, and only for raises they can afford');
     const css = fs.readFileSync('index.css', 'utf8');
-    for (const id of ['#pb-auction-layer', '#pb-auction', '.pb-bid-btn']) assert.ok(css.includes(id), `${id} is styled`);
+    for (const id of ['#pb-auction', '.pb-bid-btn', '.pb-bid-group-turn', '.pb-auction-gold', '.pb-bid-out']) assert.ok(css.includes(id), `${id} is styled`);
+});
+
+await check('The auction lies on the left side under the character cards: gold, buttons, texts, then the card; nothing overlaps or leaves the table', async () => {
+    globalThis.window = globalThis.window || {};
+    const { panelLayout } = await import('../js/pb/layout.js');
+    const { auctionPlaces, AUCTION_LAYOUT: A } = await import('../js/pb/auction_view.js');
+    for (const players of [2, 3, 4, 5]) {
+        const L = panelLayout(players);
+        for (const showGold of [true, false]) {
+            const P = auctionPlaces(L, showGold);
+            assert.ok(P.goldTop >= L.cardTop + L.cardHeight, 'the gold lies under the character card');
+            assert.ok(P.buttonsTop >= (showGold ? P.goldTop + A.goldHeight : L.cardTop + L.cardHeight), 'the buttons lie under the gold (or under the card when gold is hidden)');
+            assert.ok(P.infoTop >= L.top + P.buttonsTop + P.buttonsHeight, 'the texts lie under the buttons');
+            assert.ok(P.cardTop >= P.infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight, 'the card lies under the texts');
+            assert.ok(P.cardSize >= 600 && P.cardTop + P.cardSize <= A.hostBottom, `${players} players: the card fits above the bottom of the table`);
+            assert.ok(P.cardLeft >= 0 && P.cardLeft + P.cardSize <= A.hostWidth);
+        }
+        assert.ok(auctionPlaces(L, false).buttonsTop < auctionPlaces(L, true).buttonsTop, 'without the gold line the buttons move up');
+    }
+    const view = fs.readFileSync('js/pb/auction_view.js', 'utf8');
+    for (const label of ["'PASS'", "'OUT'"]) assert.ok(view.includes(label), label);
+    assert.ok(!view.includes('FOLD'), 'the rulebook word is PASS');
+    const panels = fs.readFileSync('js/pb/panels.js', 'utf8');
+    assert.match(panels, /if \(view\.auction\) \{ host\.appendChild\(panel\); continue; \}/, 'during an auction the panels show only the name and the character card');
+});
+
+await check('Gold on screen: shown while flipping and hidden in auctions by default; two tick boxes change that and exclude each other', async () => {
+    const O = await import('../js/pb/options.js');
+    assert.deepEqual(O.loadOptions(), { goldInAuctions: false, neverShowGold: false }, 'both boxes are off by default');
+    assert.equal(O.goldModeOf(), 'PLAY');
+    assert.deepEqual([O.goldVisible('PLAY', false), O.goldVisible('PLAY', true)], [true, false]);
+    assert.deepEqual([O.goldVisible('ALWAYS', false), O.goldVisible('ALWAYS', true)], [true, true]);
+    assert.deepEqual([O.goldVisible('NEVER', false), O.goldVisible('NEVER', true)], [false, false]);
+    assert.deepEqual(O.setOption('goldInAuctions', true), { goldInAuctions: true, neverShowGold: false });
+    assert.equal(O.goldModeOf(), 'ALWAYS');
+    assert.deepEqual(O.setOption('neverShowGold', true), { goldInAuctions: false, neverShowGold: true }, 'ticking one unticks the other');
+    assert.equal(O.goldModeOf(), 'NEVER');
+    assert.deepEqual(O.setOption('goldInAuctions', true), { goldInAuctions: true, neverShowGold: false });
+    O.setOption('goldInAuctions', false);
+    assert.equal(O.goldModeOf(), 'PLAY');
+    assert.throws(() => O.setOption('somethingElse', true), /Unknown option/);
+    assert.ok(fs.readFileSync('js/pb/options.js', 'utf8').includes("'palm_beach_options_v1'"), 'its own Palm Beach save key');
+    const html = fs.readFileSync('index.html', 'utf8');
+    assert.match(html, /id="pb-opt-goldInAuctions"[^>]*>.*SHOW GOLD DURING AUCTIONS/);
+    assert.match(html, /id="pb-opt-neverShowGold"[^>]*>.*NEVER SHOW GOLD/);
+    assert.match(fs.readFileSync('js/pb/panels.js', 'utf8'), /goldVisible\(view\.goldMode, false\) \? `\$\{f\.gold\}` : '\?'/, 'a hidden gold total shows as "?"');
+    assert.match(fs.readFileSync('js/pb/tutorial_view.js', 'utf8'), /setPanelView\(\{ goldMode: GOLD_MODES\.ALWAYS/, 'the tutorial always shows gold');
+});
+
+await check('TEST menu: only on the maker\'s own computer; the shortcuts play by the rules to the chosen moment', async () => {
+    const T = await import('../js/pb/test_menu.js');
+    for (const host of ['localhost', '127.0.0.1', '[::1]', 'palm.localhost']) assert.equal(T.isLocalTestHost(host), true, host);
+    for (const host of ['palmbeach.backhansgames.com', 'backhans-games.itch.io', 'html-classic.itch.zone', 'localhost.evil.com', '']) assert.equal(T.isLocalTestHost(host), false, host);
+    assert.deepEqual(T.TEST_ACTIONS.map(a => a.id), ['AUCTION', 'ROUND_8', 'GAME_OVER', 'GOLD']);
+    assert.equal(T.stopsFastForward('AUCTION', { type: 'AUCTION_START' }), true);
+    assert.equal(T.stopsFastForward('AUCTION', { type: 'ROUND_START', round: 3 }), false);
+    assert.equal(T.stopsFastForward('ROUND_8', { type: 'ROUND_START', round: 7 }), false);
+    assert.equal(T.stopsFastForward('ROUND_8', { type: 'ROUND_START', round: 8 }), true);
+    assert.equal(T.stopsFastForward('GAME_OVER', { type: 'AUCTION_START' }), false);
+    for (const until of ['AUCTION', 'ROUND_8', 'GAME_OVER']) assert.equal(T.stopsFastForward(until, { type: 'GAME_OVER' }), true, 'the end of the game always stops it');
+    // The stand-in player finishes whole games by the real rules.
+    for (let seed = 1; seed <= 20; seed++) {
+        const { game, rng } = newGame(['ROXANA', 'FLAGLER', 'ERIC', 'POST'], { seed });
+        const result = await R.playGame(game, T.testAnswer, { rng });
+        assert.ok(result.winners.length >= 1 && game.phase === 'GAME_OVER');
+    }
+    const { game } = newGame(['ROXANA', 'FLAGLER']);
+    T.giveTestGold(game, null);
+    assert.deepEqual(game.players.map(p => p.gold), [55, 55]);
+    const match = fs.readFileSync('js/pb/match.js', 'utf8');
+    assert.match(match, /if \(!guide\) ensureTestButton\(runTestAction\);/, 'never in the tutorial');
+    assert.match(fs.readFileSync('js/pb/test_menu.js', 'utf8'), /if \(!sidebar \|\| !wrapper \|\| !isLocalTestHost\(hostname\)\) return false;/, 'no button is created on any other address');
 });
 
 await check('After the Property Auction only the auctioned Property Card is left on the table, and none once it is won', async () => {

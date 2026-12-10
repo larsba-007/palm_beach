@@ -381,3 +381,28 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 - The tutorial's last chapter shows the same screen without buttons; its bubbles stand beside it.
 - Checked in the browser (dev): a 4-player match played to the end with mouse-style clicks (151 clicks, none blocked), PLAY AGAIN clicked for real, and tutorial chapter 4 to step 4.15. `npm run check`: all 24 pass (3 new checks). `dist-web` rebuilt: **Netlify and itch.io need a new upload.**
 - Not checked: 3 players, a shared victory and the built version on screen (the tests cover the numbers), Safari/Firefox/iPad.
+
+## Auction on the left side, gold options and a TEST menu (10 Dec 2026, asked and approved by Lars)
+
+**The auction** (`js/pb/auction_view.js`, written as one separate part so it can move to Boca Raton later):
+- No more window over the board. During an auction the left side shows only the names and character cards, and under them:
+  1. each player's gold (only if the match shows gold during auctions),
+  2. each player's buttons **+1 Au, +3 Au, +5 Au, PASS**. Only the bidder whose turn it is has lit buttons; a raise they cannot afford is dark and crossed out; a player who has passed shows **OUT** and a grey card; the highest bidder's card has a gold frame,
+  3. the texts: "LUXURY AUCTION · ROUND 1", the card's name and points, "HIGHEST BID: 7 Au · PLAYER 2" (or "NO BID YET · THE LOWEST BID IS 1 Au"), and whose turn it is,
+  4. the auctioned card, large (800 px).
+- The Property Auction uses the same layout.
+
+**Lars's decisions (10 Dec 2026):**
+- The button says **PASS**, not FOLD: the printed rulebook and the tutorial say "pass".
+- With gold hidden, a raise a player cannot afford is still switched off (this shows the others a little).
+- **Gold on screen** (`js/pb/options.js`, two tick boxes in the party menu, both off by default, saved under the key `palm_beach_options_v1`):
+  - default: gold is shown while cards are flipped and **hidden during auctions**,
+  - SHOW GOLD DURING AUCTIONS: always shown,
+  - NEVER SHOW GOLD: never shown (the panel shows "?"). Ticking one unticks the other.
+  - This replaces decision 2 in `PLAN.md` ("Gold is open in the web version"): Lars to update `PLAN.md`, or tell Claude Code to.
+- The tutorial always shows gold, also during auctions. Its bubble texts are unchanged; `TUTORIAL_SCRIPT.md` names the new buttons.
+
+**TEST menu** (`js/pb/test_menu.js`): a small orange TEST button in the top line, **only on localhost** (never created on Netlify or itch.io, never in the tutorial). FINISH THIS ROUND (plays on to the next auction), JUMP TO ROUND 8, FINISH THE GAME (to GAME OVER), +50 Au TO EVERYONE. The first three play by the real rules with a stand-in player, at full speed and without animations. The old Boca GOD MODE CONSOLE is still in the code but does nothing on the Palm Beach table.
+
+**Checked in the browser:** dev: a 4-player auction with real clicks (bid, pass, OUT, win, panels come back), the party menu tick boxes, the TEST menu to GAME OVER, tutorial chapters 2, 3 and 4 played to the last bubble. Built version: the auction with the gold line on, and the GAME OVER screen. `npm run check`: all 24 pass (3 new checks). `dist-web` rebuilt: **Netlify and itch.io need a new upload.**
+**Not checked:** 2, 3 and 5 players on screen (the layout test covers the positions), NEVER SHOW GOLD on screen, the Property Auction on screen with real clicks, Safari/Firefox/iPad.

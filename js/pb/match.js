@@ -11,7 +11,8 @@ import {
     nameOf, diamondTradeMessage, rerollMessage, roundStartMessage, statusText,
     auctionWonText, auctionUnsoldText, forcedPassText
 } from './messages.js';
-import { openAuction, updateAuction, askBid, closeAuction } from './auction_view.js';
+import { openAuction, updateAuction, askBid, closeAuction, auctionIsOpen } from './auction_view.js';
+import { ensureTestButton, removeTestButton, testAnswer, stopsFastForward, giveTestGold } from './test_menu.js';
 import { showFinalScreen, closeFinalScreen, closeCheatSheet, ensureCheatSheetButton } from './end_screen.js';
 import { renderPalmBeachTable, paintMapCard } from './table.js';
 import { renderPalmBeachPanels } from './panels.js';
@@ -38,6 +39,29 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
     const refreshPanels = () => renderPalmBeachPanels(game);
     const refreshStatus = () => { const s = statusText(game); setStatus(s.left, s.right); };
 
+    // TEST menu (js/pb/test_menu.js, the maker's own computer only): play on by itself, at full speed and
+    // without animations, until a chosen moment. "fast" names that moment while it runs.
+    let fast = null;
+    let skipQuestion = null;        // answers the question that is waiting for a click, if there is one
+    function runTestAction(action) {
+        if (!isCurrent() || game.phase === 'GAME_OVER') return;
+        if (action === 'GOLD') {
+            giveTestGold(game, stats);
+            if (auctionIsOpen()) updateAuction(game); else refreshPanels();
+            return;
+        }
+        if (action === 'ROUND_8' && game.round >= 8) { showToast('ALREADY IN ROUND 8', 1200); return; }
+        fast = action;
+        // Whatever is waiting on screen is cleared; the table is drawn again when the fast-forward stops.
+        hideDice();
+        closeAuction();
+        document.getElementById('pb-dialog-layer')?.remove();
+        const skip = skipQuestion;
+        skipQuestion = null;
+        if (skip) skip();
+    }
+    if (!guide) ensureTestButton(runTestAction);
+
     function chooseCard(request) {
         refreshPanels();
         refreshStatus();
@@ -58,7 +82,14 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
     // answer from the lesson script, and uses the screen only to wait for the learner's click.
     async function askPlayer(request) {
         if (!isCurrent()) return stopped();
-        if (!guide) return askOnScreen(request);
+        if (!guide) {
+            if (fast) return testAnswer(request, game);
+            // A normal question waits for a click. The TEST menu may answer it instead (skipQuestion).
+            return new Promise(resolve => {
+                skipQuestion = () => resolve(testAnswer(request, game));
+                askOnScreen(request).then(value => { if (!fast) { skipQuestion = null; resolve(value); } });
+            });
+        }
         const answer = await guide.ask(request, game, askOnScreen);
         return isCurrent() ? answer : stopped();
     }
@@ -80,7 +111,7 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
                 return showDialog({ title: m.title, text: m.text, buttons: [{ label: m.ok, value: true, primary: true }] });
             }
             case 'BID':
-                // The auction window asks the bidder: raise the highest bid by 1, 3 or 5 Au, or pass.
+                // The bidder's buttons under their character card: raise the highest bid by 1, 3 or 5 Au, or pass.
                 return askBid(request, game);
             default:
                 return true;
@@ -90,6 +121,15 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
     async function emit(e) {
         if (!isCurrent()) return stopped();
         recordEvent(stats, e);          // the numbers for the GAME OVER screen (js/pb/stats.js)
+        if (fast) {
+            // Fast-forward from the TEST menu: nothing is shown until the chosen moment.
+            if (!stopsFastForward(fast, e)) return undefined;
+            fast = null;
+            frameRow(null);
+            renderPalmBeachTable(game);
+            refreshPanels();
+            refreshStatus();
+        }
         switch (e.type) {
             case 'ROUND_START':
                 playSound('the_gong');
@@ -143,7 +183,7 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
                 await showToast(`ROW ${e.round} IS COMPLETE`, 1200);
                 break;
             case 'AUCTION_START':
-                // The round's Luxury Card is turned face up beside its row, then the auction window opens.
+                // The round's Luxury Card is turned face up beside its row, then the auction opens on the left side.
                 frameRow(null);
                 renderPalmBeachTable(game);
                 refreshPanels();
@@ -219,6 +259,7 @@ export function leavePalmBeachMatch() {
     closeAuction();
     closeFinalScreen();
     closeCheatSheet();
+    removeTestButton();
     frameRow(null);
     setStatus('', '');
     for (const id of ['pb-dialog-layer', 'pb-toast', 'pb-rules-btn']) document.getElementById(id)?.remove();

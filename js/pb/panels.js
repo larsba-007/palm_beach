@@ -9,7 +9,14 @@ import { prestigeOf } from '../rules/scoring.js';
 import { panelLayout, characterSprite, scaleSprite, luxuryFrontSprite, propertyFrontSprite } from './layout.js';
 
 import { DIAMOND_URL } from '../pb_assets.js';
+import { GOLD_MODES, goldVisible } from './options.js';
 export { DIAMOND_URL };
+
+// How the panels are drawn right now. During an auction (Lars, 10 Dec 2026) the left side is cleared except for
+// the names and character cards, and the auction is drawn under them by js/pb/auction_view.js (afterRender).
+const view = { goldMode: GOLD_MODES.PLAY, auction: false, afterRender: null };
+export function setPanelView(patch) { Object.assign(view, patch); }
+export function getPanelView() { return { ...view }; }
 
 function box(doc, className, { left = 0, top = 0, width, height }, text) {
     const el = doc.createElement('div');
@@ -75,6 +82,9 @@ export function renderPalmBeachPanels(game, doc = document) {
         paint(card, CHARACTER_SPRITE_PRINT_URL, characterSprite(f.slot, L.width, L.cardHeight));
         panel.appendChild(card);
 
+        // During an auction only the name and the character card stay; the auction view fills in the rest.
+        if (view.auction) { host.appendChild(panel); continue; }
+
         // Diamonds, under the character card. One place per Diamond needed for the trade; the filled ones are the player's.
         const diamondWidth = 56;
         const diamondGap = Math.min(10, Math.floor((L.width - f.diamondSlots * diamondWidth) / Math.max(1, f.diamondSlots - 1)));
@@ -92,7 +102,7 @@ export function renderPalmBeachPanels(game, doc = document) {
         panel.appendChild(diamonds);
 
         const stats = [
-            ['Gold', `${f.gold}`, 'pb-stat-gold', 'gold'],
+            ['Gold', goldVisible(view.goldMode, false) ? `${f.gold}` : '?', 'pb-stat-gold', 'gold'],
             ['Prestige', `${f.prestige}`, 'pb-stat-prestige', 'prestige'],
             ['Re-rolls', `${f.rerolls}`, 'pb-stat-rerolls', 'rerolls']
         ];
@@ -119,6 +129,7 @@ export function renderPalmBeachPanels(game, doc = document) {
 
         host.appendChild(panel);
     }
+    if (view.auction && view.afterRender) view.afterRender(game, doc, L);
 }
 
 export function clearPalmBeachPanels(doc = document) {

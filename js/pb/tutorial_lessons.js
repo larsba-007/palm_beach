@@ -83,7 +83,7 @@ export const TUTORIAL_LESSONS = Object.freeze([
             { id: '2.3', who: 'SAY', point: 'auction', text: 'Roxana raises to 4 Au. Now you raise or pass. If you pass, you are out of this auction.' },
             { id: '2.4', who: 'YOU', do: { bid: 7 }, text: 'Raise by 3.' },
             { id: '2.4b', who: 'OPPONENT', do: { bid: 8 } },
-            { id: '2.5', who: 'SAY', point: 'auction-bidders', text: 'Roxana raises to 8 Au. You can never bid more gold than you have, and neither can she.', note: 'In the board game your gold is secret, so nobody knows how high the others can go.' },
+            { id: '2.5', who: 'SAY', point: 'auction-bidders', side: 'right', text: 'Roxana raises to 8 Au. You can never bid more gold than you have, and neither can she.', note: 'In the board game your gold is secret, so nobody knows how high the others can go.' },
             { id: '2.6', who: 'YOU', do: { bid: 9 }, text: 'Raise by 1.' },
             { id: '2.6b', who: 'OPPONENT', do: { pass: true } },
             { id: '2.7', who: 'SAY', point: 'panel:0', text: 'Sold! You pay 9 Au to the Bank and take the card.' },
