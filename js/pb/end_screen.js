@@ -30,49 +30,85 @@ function button(doc, label, className, onclick) {
     return b;
 }
 
-const ROW = 170;
-const COLS = { place: 60, card: 180, name: 310, luxury: 1010, property: 1290, prestige: 1570, gold: 1930 };
+// The GAME OVER screen is laid out like the Boca Raton one (Lars, 10 Dec 2026): one column per player in
+// finishing order, with the large character card, the scores, the match stats and the badges.
+const COLUMN = 520;                 // one player's column
+const COLUMN_GAP = 60;
+const CARD_W = 397, CARD_H = 680;   // the character card (700 x 1200 in the print file)
+// Short names: the full ones ("Gulf Stream Golf Course") do not fit on the PROPERTY line.
+const PROPERTY_SHORT = { MAR_A_LAGO: 'MAR-A-LAGO', GULF_STREAM: 'GULF STREAM', SPANISH_RIVER: 'SPANISH RIVER' };
+const BADGE_CLASS = { 'RICH': 'pb-end-badge-good', 'LUCKY': 'pb-end-badge-good', 'BAD LUCK': 'pb-end-badge-bad' };
 
 /**
  * Shows the final scoring. Returns a Promise with what the players chose: 'AGAIN' or 'MENU'.
- * @param {{boardGameLink?: string}} [options]  text of the quiet link to the board game popup (web edition only)
+ * @param {{boardGameLink?: string, buttons?: boolean, stats?: object}} [options]
+ *   boardGameLink: text of the quiet link to the board game popup (web edition only)
+ *   stats: the match numbers from finalStats() in js/pb/stats.js (duration, stat lines and badges)
  */
-export function showFinalScreen(game, { boardGameLink = '', buttons = true } = {}, doc = document) {
+export function showFinalScreen(game, { boardGameLink = '', buttons = true, stats = null } = {}, doc = document) {
     const wrapper = doc.getElementById('board-wrapper');
     if (!wrapper) return Promise.resolve('MENU');
     doc.getElementById('pb-final-layer')?.remove();
     const table = finalScoreTable(game.result);
-    // buttons: false = the scores only (the tutorial ends the game with its own bubble).
-    const height = 400 + table.rows.length * ROW + (buttons ? 330 : 80) + (boardGameLink ? 90 : 0);
+    const count = table.rows.length;
 
     const layer = el(doc, '');
     layer.id = 'pb-final-layer';
-    const box = at(el(doc, 'v2-panel'), 715, Math.max(40, Math.round((2160 - height) / 2)), 2400, height);
+    layer.appendChild(at(el(doc, 'pb-end-title', 'GAME OVER'), 0, 50, 3840, 140));
+    if (stats) layer.appendChild(at(el(doc, 'pb-end-duration', `GAME DURATION: ${stats.duration}`), 0, 200, 3840, 50));
+
+    // buttons: false = the scores only (the tutorial ends the game with its own bubble).
+    const statLines = stats ? 6 : 0;
+    const statsHeight = stats ? 40 + statLines * 32 : 0;
+    const badgesTop = 150 + 150 + CARD_H + 16 + 150 + (stats ? 16 + statsHeight : 0) + 20;
+    const buttonsTop = badgesTop + 80;
+    const height = buttons ? buttonsTop + 130 + 70 : badgesTop + 90;
+    const width = Math.max(1900, count * COLUMN + (count - 1) * COLUMN_GAP + 240);
+    const box = at(el(doc, 'v2-panel'), Math.round((3840 - width) / 2), 290, width, height);
     box.id = 'pb-final';
 
-    box.appendChild(at(el(doc, 'pb-final-title', table.title), 0, 60, 2400));
-    box.appendChild(at(el(doc, 'pb-final-how', table.how), 0, 190, 2400));
-    [['LUXURY', COLS.luxury, 280], ['PROPERTY', COLS.property, 280], ['PRESTIGE', COLS.prestige, 360], ['GOLD LEFT', COLS.gold, 400]].forEach(([label, left, width]) => {
-        box.appendChild(at(el(doc, 'pb-final-head', label), left, 310, width));
-    });
+    box.appendChild(at(el(doc, 'pb-end-winner', table.title), 0, 36, width, 60));
+    box.appendChild(at(el(doc, 'pb-end-how', table.how), 0, 96, width, 44));
 
+    const firstLeft = Math.round((width - (count * COLUMN + (count - 1) * COLUMN_GAP)) / 2);
     table.rows.forEach((row, i) => {
-        const top = 380 + i * ROW;
-        const line = at(el(doc, `pb-final-row${row.isWinner ? ' pb-final-winner' : ''}`), 40, top, 2320, ROW - 16);
-        line.dataset.playerId = String(row.playerId);
-        box.appendChild(line);
-        box.appendChild(at(el(doc, 'pb-final-place', row.place), COLS.place, top, 100, ROW - 16));
-        const card = at(el(doc, 'pb-final-card'), COLS.card, top + 6, 83, 142);
-        const sprite = characterSprite(getCharacter(row.characterId).slot, 83, 142);
+        const left = firstLeft + i * (COLUMN + COLUMN_GAP);
+        const column = at(el(doc, `pb-end-column${row.isWinner ? ' pb-end-is-winner' : ''}`), left, 150, COLUMN, badgesTop - 150 + 60);
+        column.dataset.playerId = String(row.playerId);
+        box.appendChild(column);
+
+        column.appendChild(at(el(doc, 'pb-end-rank', `${row.isWinner ? '🏆 ' : ''}#${row.place}`), 0, 0, COLUMN, 76));
+        column.appendChild(at(el(doc, 'pb-end-name', row.name), 0, 80, COLUMN, 50));
+
+        const card = at(el(doc, 'pb-end-card'), Math.round((COLUMN - CARD_W) / 2), 150, CARD_W, CARD_H);
+        const sprite = characterSprite(getCharacter(row.characterId).slot, CARD_W, CARD_H);
         card.style.backgroundImage = `url('${CHARACTER_SPRITE_PRINT_URL}')`;
         card.style.backgroundSize = sprite.size;
         card.style.backgroundPosition = `${sprite.x}px ${sprite.y}px`;
-        box.appendChild(card);
-        box.appendChild(at(el(doc, 'pb-final-name', row.name), COLS.name, top, 680, ROW - 16));
-        box.appendChild(at(el(doc, 'pb-final-num', row.luxuryPoints), COLS.luxury, top, 280, ROW - 16));
-        box.appendChild(at(el(doc, 'pb-final-num', row.propertyPoints), COLS.property, top, 280, ROW - 16));
-        box.appendChild(at(el(doc, 'pb-final-num pb-final-prestige', row.prestige), COLS.prestige, top, 360, ROW - 16));
-        box.appendChild(at(el(doc, 'pb-final-num pb-final-gold', `${row.gold} Au`), COLS.gold, top, 400, ROW - 16));
+        column.appendChild(card);
+
+        const mine = stats ? stats.byPlayer[row.playerId] : null;
+        const property = mine && mine.propertyId ? (PROPERTY_SHORT[mine.propertyId] || mine.propertyName.toUpperCase()) : (row.hasProperty ? 'YES' : 'NO');
+        const scores = at(el(doc, 'pb-end-box'), 0, 150 + CARD_H + 16, COLUMN, 150);
+        [['PRESTIGE:', row.prestige, 'pb-end-prestige'], ['PROPERTY:', property, ''], ['GOLD (END):', row.gold, '']].forEach(([label, value, extra], n) => {
+            scores.appendChild(at(el(doc, 'pb-end-score-label', label), 20, 18 + n * 38, 300, 38));
+            scores.appendChild(at(el(doc, `pb-end-score-value ${extra}`, value), 190, 18 + n * 38, COLUMN - 210, 38));
+        });
+        column.appendChild(scores);
+
+        if (mine) {
+            const box2 = at(el(doc, 'pb-end-box'), 0, 150 + CARD_H + 16 + 150 + 16, COLUMN, statsHeight);
+            mine.lines.forEach(([label, value], n) => {
+                box2.appendChild(at(el(doc, 'pb-end-stat-label', label), 20, 20 + n * 32, 330, 32));
+                box2.appendChild(at(el(doc, 'pb-end-stat-value', value), 300, 20 + n * 32, COLUMN - 320, 32));
+            });
+            column.appendChild(box2);
+
+            const badges = el(doc, 'pb-end-badges');
+            at(badges, 0, badgesTop - 150, COLUMN, 44);
+            mine.badges.forEach(name => badges.appendChild(el(doc, `pb-end-badge ${BADGE_CLASS[name] || ''}`, name)));
+            column.appendChild(badges);
+        }
     });
 
     layer.appendChild(box);
@@ -81,13 +117,13 @@ export function showFinalScreen(game, { boardGameLink = '', buttons = true } = {
     if (!buttons) return new Promise(() => {});
     return new Promise(resolve => {
         const done = (value) => { layer.remove(); resolve(value); };
-        const buttonsTop = 400 + table.rows.length * ROW + 40;
-        box.appendChild(at(button(doc, 'PLAY AGAIN', 'pb-dialog-btn pb-dialog-btn-primary pb-final-btn', () => done('AGAIN')), 560, buttonsTop, 600, 130));
-        box.appendChild(at(button(doc, 'PARTY MENU', 'pb-dialog-btn pb-final-btn', () => done('MENU')), 1240, buttonsTop, 600, 130));
+        const mid = Math.round(width / 2);
+        box.appendChild(at(button(doc, 'PLAY AGAIN', 'pb-dialog-btn pb-dialog-btn-primary pb-final-btn', () => done('AGAIN')), mid - 640, buttonsTop, 600, 130));
+        box.appendChild(at(button(doc, 'PARTY MENU', 'pb-dialog-btn pb-final-btn', () => done('MENU')), mid + 40, buttonsTop, 600, 130));
         if (boardGameLink) {
             // A quiet link (not a button) that opens the board game popup. The popup never opens by itself.
             const open = () => { if (typeof window !== 'undefined' && window.app?.showSupportModal) window.app.showSupportModal(); };
-            box.appendChild(at(button(doc, boardGameLink, 'pb-final-link', open), 600, buttonsTop + 180, 1200, 70));
+            layer.appendChild(at(button(doc, boardGameLink, 'pb-final-link', open), 1320, 290 + height + 24, 1200, 70));
         }
     });
 }

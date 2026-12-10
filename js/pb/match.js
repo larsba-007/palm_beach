@@ -15,6 +15,7 @@ import { openAuction, updateAuction, askBid, closeAuction } from './auction_view
 import { showFinalScreen, closeFinalScreen, closeCheatSheet, ensureCheatSheetButton } from './end_screen.js';
 import { renderPalmBeachTable, paintMapCard } from './table.js';
 import { renderPalmBeachPanels } from './panels.js';
+import { createMatchStats, recordEvent, finalStats } from './stats.js';
 import {
     wait, rollDice, hideDice, flipMapCard, flyGold, flyDiamond, showLandmark, revealLuxuryCard, revealWonCard,
     showDialog, showToast, setStatus, frameRow, playSound
@@ -29,6 +30,7 @@ import {
  */
 export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished = () => {}, boardGameLink = '', play = playGame, guide = null } = {}) {
     const { game, rng } = pb;
+    const stats = createMatchStats(game);
     ensureCheatSheetButton();
     const cardEl = (cardId) => document.getElementById(`pb-card-${cardId}`);
     // If the players left this match (RESIGN, new match), it simply stops where it is.
@@ -87,6 +89,7 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
 
     async function emit(e) {
         if (!isCurrent()) return stopped();
+        recordEvent(stats, e);          // the numbers for the GAME OVER screen (js/pb/stats.js)
         switch (e.type) {
             case 'ROUND_START':
                 playSound('the_gong');
@@ -189,9 +192,9 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
                 refreshStatus();
                 playSound('winner_song');
                 // In the tutorial the final scoring is only shown: the lesson's own bubbles end it.
-                if (guide) { showFinalScreen(game, { buttons: false }); break; }
+                if (guide) { showFinalScreen(game, { buttons: false, stats: finalStats(stats, game) }); break; }
                 // The final scoring screen. PLAY AGAIN or PARTY MENU: the caller decides what happens next.
-                const choice = await showFinalScreen(game, { boardGameLink });
+                const choice = await showFinalScreen(game, { boardGameLink, stats: finalStats(stats, game) });
                 if (isCurrent()) onFinished(choice);
                 break;
             }

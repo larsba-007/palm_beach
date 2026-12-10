@@ -316,7 +316,7 @@ await check('The way in and the way out: two choices on the start screen, TUTORI
     assert.match(game, /if \(next\) \{ startPalmBeachLesson\(next\.id\); return; \}\s*leavePalmBeachTable\(false\);/);
     assert.match(game, /if \(state\.pb && state\.pb\.closeTutorial\) state\.pb\.closeTutorial\(\);\s*leavePalmBeachMatch\(\);\s*state\.pb = null;/);
     // In the tutorial the final scoring has no PLAY AGAIN button: the lesson's own bubble ends it.
-    assert.match(fs.readFileSync('js/pb/match.js', 'utf8'), /if \(guide\) \{ showFinalScreen\(game, \{ buttons: false \}\); break; \}/);
+    assert.match(fs.readFileSync('js/pb/match.js', 'utf8'), /if \(guide\) \{ showFinalScreen\(game, \{ buttons: false, stats: finalStats\(stats, game\) \}\); break; \}/);
 });
 
 console.log('\nAll tutorial checks passed.');

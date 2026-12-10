@@ -3464,29 +3464,28 @@ input[type=range]::-webkit-slider-runnable-track {
     line-height: 60px;
     text-align: center;
 }
-.pb-final-head {
-    font-weight: 900;
-    font-size: 30px;
-    line-height: 50px;
-    letter-spacing: 0.12em;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.7);
-}
-.pb-final-row {
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 3px solid transparent;
-}
-.pb-final-row.pb-final-winner {
-    background: rgba(243, 200, 13, 0.16);
-    border-color: #F3C80D;
-}
-.pb-final-place { font-weight: 900; font-size: 80px; line-height: 154px; text-align: center; }
-.pb-final-card { background-repeat: no-repeat; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
-.pb-final-name { font-weight: 900; font-size: 54px; line-height: 154px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pb-final-num { font-weight: 700; font-size: 60px; line-height: 154px; text-align: center; }
-.pb-final-prestige { font-weight: 900; font-size: 96px; }
-.pb-final-gold { color: #F3C80D; }
+/* GAME OVER screen, laid out like the Boca Raton one: a column per player (js/pb/end_screen.js). */
+/* Darker than the cheat sheet's layer: the table behind must not shine through the GAME OVER title. */
+#pb-final-layer { font-family: 'Overpass', sans-serif; color: #ffffff; background: rgba(15, 23, 42, 0.93); }
+.pb-end-title { font-weight: 900; font-size: 120px; line-height: 140px; letter-spacing: 0.2em; text-align: center; text-shadow: 0 6px 14px rgba(0, 0, 0, 0.5); }
+.pb-end-duration { font-weight: 700; font-size: 32px; line-height: 50px; letter-spacing: 0.12em; text-align: center; color: rgba(255, 255, 255, 0.8); }
+.pb-end-winner { font-weight: 900; font-size: 44px; line-height: 60px; letter-spacing: 0.08em; text-align: center; color: #F3C80D; }
+.pb-end-how { font-weight: 300; font-size: 30px; line-height: 44px; text-align: center; color: rgba(255, 255, 255, 0.8); }
+.pb-end-rank { font-weight: 900; font-size: 64px; line-height: 76px; text-align: center; }
+.pb-end-is-winner .pb-end-rank { color: #F3C80D; }
+.pb-end-name { font-weight: 900; font-size: 32px; line-height: 50px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-end-card { background-repeat: no-repeat; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); box-sizing: border-box; }
+.pb-end-is-winner .pb-end-card { outline: 5px solid #F3C80D; }
+.pb-end-box { border-radius: 18px; background: rgba(255, 255, 255, 0.07); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
+.pb-end-score-label { font-weight: 900; font-size: 32px; line-height: 38px; }
+.pb-end-score-value { font-weight: 900; font-size: 32px; line-height: 38px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-end-is-winner .pb-end-prestige { color: #F3C80D; }
+.pb-end-stat-label { font-weight: 300; font-size: 26px; line-height: 32px; color: rgba(255, 255, 255, 0.8); }
+.pb-end-stat-value { font-weight: 300; font-size: 26px; line-height: 32px; text-align: right; }
+.pb-end-badges { display: flex; justify-content: center; gap: 14px; }   /* the badges only: everything else is placed in pixels */
+.pb-end-badge { font-weight: 900; font-size: 22px; line-height: 44px; padding: 0 20px; border-radius: 8px; letter-spacing: 0.08em; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35); }
+.pb-end-badge-good { background: #16a34a; border: 1px solid #166534; }
+.pb-end-badge-bad { background: #dc2626; border: 1px solid #991b1b; }
 .pb-final-btn { position: absolute; }
 .pb-final-link {
     background: transparent;

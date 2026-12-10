@@ -93,7 +93,7 @@ await check('Final screen and leaving: PLAY AGAIN and PARTY MENU, RESIGN returns
     assert.match(end, /'PARTY MENU'[\s\S]{0,120}done\('MENU'\)/);
     assert.ok(!/\.gold\s*[+\-]=|prestige\s*[+\-]=/.test(end), 'the screen only shows the scores');
     const match = fs.readFileSync('js/pb/match.js', 'utf8');
-    assert.match(match, /case 'GAME_OVER': \{[\s\S]{0,800}await showFinalScreen\(game, \{ boardGameLink \}\);\s*if \(isCurrent\(\)\) onFinished\(choice\);/);
+    assert.match(match, /case 'GAME_OVER': \{[\s\S]{0,800}await showFinalScreen\(game, \{ boardGameLink, stats: finalStats\(stats, game\) \}\);\s*if \(isCurrent\(\)\) onFinished\(choice\);/);
     for (const cleaned of ['hideDice()', 'closeAuction()', 'closeFinalScreen()', 'closeCheatSheet()', 'frameRow(null)', "setStatus('', '')"]) {
         assert.ok(match.slice(match.indexOf('export function leavePalmBeachMatch')).includes(cleaned), `leaving a match runs ${cleaned}`);
     }
@@ -139,6 +139,62 @@ await check('Privacy: the font is hosted with the game, and the page fetches not
         assert.equal(bytes.toString('ascii', 0, 4), 'wOF2', `${file} is a WOFF2 font`);
         assert.ok(bytes.length > 20000 && bytes.length < 200000);
     }
+});
+
+await check('Match stats: rolls, gold, cards and Diamonds are counted from what happened; the lines are worked out at the end', async () => {
+    const S = await import('../js/pb/stats.js');
+    const { game } = newGame(['ROXANA', 'FLAGLER', 'SKIP']);
+    const stats = S.createMatchStats(game, 1000);
+    // P1 rolls 2 then re-rolls 6 on a Lagoon (8 Au), flips a Block (3 Au), wins a 2-point card for 9 Au.
+    S.recordEvent(stats, { type: 'ROLL', playerId: 0, roll: 2 });
+    S.recordEvent(stats, { type: 'REROLL', playerId: 0, roll: 6 });
+    S.recordEvent(stats, { type: 'CARD_FLIPPED', playerId: 0, reward: { gold: 8, diamonds: 0 } });
+    S.recordEvent(stats, { type: 'CARD_FLIPPED', playerId: 0, reward: { gold: 3, diamonds: 0 } });
+    S.recordEvent(stats, { type: 'AUCTION_WON', playerId: 0, price: 9 });
+    game.players[0].luxuryCards = [lux('Sports Car')];
+    // P2 rolls a 3 and misses, flips a Waterfront (1 Diamond), collects 10 Au from a power.
+    S.recordEvent(stats, { type: 'ROLL', playerId: 1, roll: 3 });
+    S.recordEvent(stats, { type: 'FLIP_FAILED', playerId: 1, roll: 3 });
+    S.recordEvent(stats, { type: 'CARD_FLIPPED', playerId: 1, reward: { gold: 0, diamonds: 1 } });
+    S.recordEvent(stats, { type: 'CHARACTER_GOLD', playerId: 1, gold: 10 });
+    game.players[1].property = R.PROPERTY_CARDS.find(c => c.id === 'SPANISH_RIVER');
+    // P3 never rolls. Events without a player (ROUND_START) change nothing.
+    S.recordEvent(stats, { type: 'ROUND_START', round: 1 });
+
+    const end = S.finalStats(stats, game, 1000 + 109000);
+    assert.equal(end.duration, '1M 49S');
+    assert.deepEqual(end.byPlayer[0].lines, [
+        ['AVG ROLL (LUCK):', '4.0'], ['TOTAL GOLD:', '16 AU'], ['GOLD/PRESTIGE:', '4.5 AU'],
+        ['GOLD/MAPCARD:', '5.5 AU'], ['AVG LUXURY CARD:', '2.0 PTS'], ['DIAMONDS:', '0']]);
+    assert.deepEqual(end.byPlayer[1].lines, [
+        ['AVG ROLL (LUCK):', '3.0'], ['TOTAL GOLD:', '15 AU'], ['GOLD/PRESTIGE:', '0.0 AU'],
+        ['GOLD/MAPCARD:', '0.0 AU'], ['AVG LUXURY CARD:', '–'], ['DIAMONDS:', '1']]);
+    assert.equal(end.byPlayer[1].propertyName, 'Spanish River Park');
+    assert.deepEqual(end.byPlayer[2].lines.map(l => l[1]), ['–', '5 AU', '–', '–', '–', '0'], 'nothing happened: dashes, never a division by zero');
+    // Badges: most gold collected is RICH; highest and lowest average roll are LUCKY and BAD LUCK; no rolls, no luck badge.
+    assert.deepEqual([0, 1, 2].map(id => end.byPlayer[id].badges), [['RICH', 'LUCKY'], ['BAD LUCK'], []]);
+    assert.equal(S.durationText(3900000), '1H 5M');
+});
+
+await check('Match stats: nobody is LUCKY or BAD LUCK when all average rolls are equal, or only one player rolled', async () => {
+    const S = await import('../js/pb/stats.js');
+    const { game } = newGame(['ROXANA', 'FLAGLER']);
+    let stats = S.createMatchStats(game, 0);
+    S.recordEvent(stats, { type: 'ROLL', playerId: 0, roll: 4 });
+    S.recordEvent(stats, { type: 'ROLL', playerId: 1, roll: 4 });
+    assert.deepEqual(Object.values(S.finalStats(stats, game, 0).byPlayer).map(p => p.badges), [['RICH'], ['RICH']], 'equal gold: both are RICH');
+    stats = S.createMatchStats(game, 0);
+    S.recordEvent(stats, { type: 'ROLL', playerId: 0, roll: 6 });
+    assert.ok(Object.values(S.finalStats(stats, game, 0).byPlayer).every(p => !p.badges.includes('LUCKY') && !p.badges.includes('BAD LUCK')));
+});
+
+await check('GAME OVER screen: a column per player with scores, stats and badges; the match counts every event', () => {
+    const end = fs.readFileSync('js/pb/end_screen.js', 'utf8');
+    for (const text of ["'GAME OVER'", 'GAME DURATION: ', "'PRESTIGE:'", "'PROPERTY:'", "'GOLD (END):'"]) assert.ok(end.includes(text), text);
+    const match = fs.readFileSync('js/pb/match.js', 'utf8');
+    assert.match(match, /const stats = createMatchStats\(game\);/);
+    assert.match(match, /async function emit\(e\) \{\s*if \(!isCurrent\(\)\) return stopped\(\);\s*recordEvent\(stats, e\);/);
+    assert.ok(!fs.readFileSync('js/pb/stats.js', 'utf8').includes('document'), 'the counting file never touches the screen');
 });
 
 console.log('\nAll end-of-game and polish checks passed.');

@@ -365,3 +365,19 @@ Still Boca's in the build: the popup banner picture, and the texts waiting for L
 - **New tool:** `node scripts/serve-subfolder.cjs` hosts `dist-web` at http://localhost:4174/game/ and answers 404 outside it, like itch.io (preview name `palm-beach-web-subfolder`).
 - **Second fault, built version only:** RESIGN sat half its width too far left, against REWARDS. The build dropped `translate: none`; it is now switched off through Tailwind's variable (`--tw-translate-x: 0`). Lesson: check layout changes in the BUILT version too, not only in dev.
 - Checked in the subfolder build: face-down cards and Diamonds show, every request stays inside `/game/`. `npm run check`: all 24 pass. `dist-web` rebuilt: **Netlify and itch.io need a new upload.**
+
+## GAME OVER screen with match stats, like Boca Raton (10 Dec 2026, asked and approved by Lars)
+
+- **New look** (`js/pb/end_screen.js`): GAME OVER, GAME DURATION, then one column per player in finishing order: place (trophy and gold frame for the winner), name, the large character card, a box with PRESTIGE / PROPERTY / GOLD (END), a box with the stats, and badges. PLAY AGAIN and PARTY MENU below; the quiet board game link under the panel. The line that says how the game was decided (ties) is kept under the winner's name.
+- **Stats** (`js/pb/stats.js`, pure counting from the rules engine's events, no rule change):
+  - AVG ROLL (LUCK): average of every die roll, re-rolls included.
+  - TOTAL GOLD: all gold collected, the 5 Au at the start included.
+  - GOLD/PRESTIGE: gold paid in auctions, divided by Prestige Points.
+  - GOLD/MAPCARD: gold from flipped cards, divided by cards flipped.
+  - AVG LUXURY CARD: average points of the player's Luxury Cards.
+  - DIAMONDS: Diamonds collected (new for Palm Beach).
+  - A dash is shown where there is nothing to divide by (no rolls, no cards).
+- **Lars's three choices:** PROPERTY instead of MAR-A-LAGO (shows MAR-A-LAGO, GULF STREAM or SPANISH RIVER, or NO); the DIAMONDS line; LUCKY and BAD LUCK go to the highest and lowest average die roll (not gold per map card as in Boca). RICH = most total gold.
+- The tutorial's last chapter shows the same screen without buttons; its bubbles stand beside it.
+- Checked in the browser (dev): a 4-player match played to the end with mouse-style clicks (151 clicks, none blocked), PLAY AGAIN clicked for real, and tutorial chapter 4 to step 4.15. `npm run check`: all 24 pass (3 new checks). `dist-web` rebuilt: **Netlify and itch.io need a new upload.**
+- Not checked: 3 players, a shared victory and the built version on screen (the tests cover the numbers), Safari/Firefox/iPad.
