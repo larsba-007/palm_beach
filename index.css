@@ -2943,10 +2943,10 @@ input[type=range]::-webkit-slider-runnable-track {
     pointer-events: none;
 }
 .pb-stat-gold { color: #F3C80D; }
-/* Prestige: a gold plate with a blue border, like the Boca Raton game */
-.pb-stat-plate { box-sizing: border-box; border-radius: 10px; background: #F3C80D; border: 4px solid #26385C; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-.pb-stat-label-prestige { padding-left: 12px; font-weight: 900; color: #26385C; border-top: none; }
-.pb-stat-value.pb-stat-prestige { padding-right: 12px; color: #26385C; }
+/* Prestige: a dark blue box with white text, the size and colour of the Boca Raton game */
+.pb-stat-plate { box-sizing: border-box; border-radius: 8px; background: #26385C; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.pb-stat-label-prestige { padding-left: 10px; font-weight: 900; font-size: 32px; line-height: 64px; letter-spacing: 0.03em; color: #ffffff; border-top: none; }
+.pb-stat-value.pb-stat-prestige { padding-right: 10px; font-size: 58px; line-height: 66px; color: #ffffff; }
 
 .pb-won-card {
     box-sizing: border-box;
@@ -3316,21 +3316,20 @@ input[type=range]::-webkit-slider-runnable-track {
     box-shadow: 0 0 60px rgba(243, 200, 13, 0.45), 0 25px 60px rgba(0, 0, 0, 0.5);
 }
 .pb-auction-card { display: flex; align-items: center; justify-content: center; }
-/* The highest bid in the middle of the card: gold numbers on a dark plate, readable on any card picture */
+/* The highest bid in the middle of the card: the number on its own, no plate and no frame.
+   A dark outline and shadow keep the gold readable on light and dark card pictures. */
 .pb-auction-bid {
-    padding: 0.12em 0.32em 0.02em;
-    border-radius: 0.22em;
-    background: rgba(15, 23, 42, 0.88);
-    border: 6px solid #F3C80D;
     font-family: 'Overpass', sans-serif;
     font-weight: 900;
     line-height: 1.1;
     color: #F3C80D;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    -webkit-text-stroke: 14px #0f172a;
+    paint-order: stroke fill;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
-.pb-auction-stat { line-height: 52px; border-top: none; }
+.pb-auction-stat { border-top: none; }
 .pb-auction-gold { font-weight: 900; font-size: 40px; line-height: 50px; text-align: center; color: #F3C80D; }
 /* The bid buttons under every character card. Dark for everyone except the bidder whose turn it is. */
 .pb-bid-btn {

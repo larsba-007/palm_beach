@@ -126,16 +126,17 @@ export function renderPalmBeachPanels(game, doc = document) {
         panel.appendChild(diamonds);
 
         const stats = [
-            // Prestige first, on a gold plate with a blue border, as in the Boca Raton game (Lars, 10 Dec 2026).
+            // Prestige first, in a dark blue box with white text, the size and colour of the Boca Raton game (Lars, 15 Dec 2026).
             ['Prestige', `${f.prestige}`, 'pb-stat-prestige', 'prestige'],
             ['Gold', goldText(player), 'pb-stat-gold', 'gold'],
             ['Re-rolls', `${f.rerolls}`, 'pb-stat-rerolls', 'rerolls']
         ];
         stats.forEach(([label, value, className, key], row) => {
-            const top = L.statsTop + row * L.statRow;
-            if (key === 'prestige') panel.appendChild(box(doc, 'pb-stat-plate', { top: top + 2, width: L.width, height: L.statRow - 6 }));
-            panel.appendChild(box(doc, `pb-stat-label pb-stat-label-${key}`, { top, width: L.width, height: L.statRow }, label));
-            const v = box(doc, `pb-stat-value ${className}`, { top, width: L.width, height: L.statRow }, value);
+            const top = row === 0 ? L.statsTop : L.statsTop + L.prestigeRow + (row - 1) * L.statRow;
+            const rowHeight = key === 'prestige' ? 62 : L.statRow;
+            if (key === 'prestige') panel.appendChild(box(doc, 'pb-stat-plate', { top, width: L.width, height: rowHeight }));
+            panel.appendChild(box(doc, `pb-stat-label pb-stat-label-${key}`, { top, width: L.width, height: rowHeight }, label));
+            const v = box(doc, `pb-stat-value ${className}`, { top, width: L.width, height: rowHeight }, value);
             v.id = `pb-${key}-${player.id}`;
             panel.appendChild(v);
             if (key === 'gold') {

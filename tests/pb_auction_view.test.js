@@ -131,7 +131,7 @@ await check('The auction lies on the left side under the character cards: gold, 
             assert.ok(P.goldTop >= P.prestigeTop + A.prestigeHeight, 'the gold lies under the Prestige Points');
             assert.ok(P.buttonsTop >= (showGold ? P.goldTop + A.goldHeight : L.cardTop + L.cardHeight), 'the buttons lie under the gold (or under the card when gold is hidden)');
             assert.ok(P.infoTop >= L.top + P.buttonsTop + P.buttonsHeight, 'the texts lie under the buttons');
-            assert.ok(P.cardTop >= P.infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight, 'the card lies under the texts');
+            assert.ok(P.cardTop >= P.infoTop + A.amountHeight, 'the card lies under the one line of text');
             assert.ok(P.cardSize >= 600 && P.cardTop + P.cardSize <= A.hostBottom, `${players} players: the card fits above the bottom of the table`);
             assert.ok(P.cardLeft >= 0 && P.cardLeft + P.cardSize <= A.hostWidth);
         }
@@ -176,7 +176,7 @@ await check('Gold on screen: every player has a HIDE button next to their gold; 
     assert.match(panels, /if \(!view\.goldButtons\) return null;/);
     const view = fs.readFileSync('js/pb/auction_view.js', 'utf8');
     assert.ok(view.includes('goldButton(game, player, doc)') && view.includes('`${goldText(player)} Au`'), 'the same button and the same hiding during an auction');
-    assert.match(view, /bidTurnText\(game, request, !goldHidden\(request\.playerId\)\)/, 'the turn line does not give hidden gold away');
+    assert.ok(!/bidTurnText|auctionTitle|cardLine\(/.test(view), 'no text over the card except HIGHEST BID: whose turn it is shows in the lit buttons (Lars, 15 Dec 2026)');
     assert.match(fs.readFileSync('js/game.js', 'utf8'), /resetGoldHidden\(\);\s*setPanelView\(\{ goldButtons: true/);
     assert.match(fs.readFileSync('js/pb/tutorial_view.js', 'utf8'), /setPanelView\(\{ goldButtons: false/, 'the tutorial always shows gold and has no HIDE buttons');
     // The tick boxes in the party menu are gone (Lars, 10 Dec 2026).

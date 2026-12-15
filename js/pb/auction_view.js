@@ -3,7 +3,7 @@
 // and this file draws the rest under them:
 //   under every character card: that player's Prestige Points, their gold (with HIDE / SHOW) and the bid
 //                               buttons +1 Au, +3 Au, +5 Au and PASS. Only the bidder whose turn it is has lit buttons.
-//   under the buttons:          the auction's name, the card's name, whose turn it is, and "HIGHEST BID"
+//   under the buttons:          one line, "HIGHEST BID" and who holds it (no other text: Lars, 15 Dec 2026)
 //   under that:                 the card that is auctioned, large, with the highest bid in big numbers on it.
 //                               The number counts up when somebody bids (Lars, 15 Dec 2026).
 // The rules of the auction are in js/rules/auction.js; this file only shows and asks.
@@ -12,15 +12,15 @@
 
 import { LUXURY_CARD_SPRITE_URL, PROPERTY_SPRITE_URL } from '../data.js';
 import { luxuryFrontSprite, propertyFrontSprite } from './layout.js';
-import { auctionTitle, cardLine, highBidLabel, bidTurnText, bidChoices } from './messages.js';
-import { renderPalmBeachPanels, setPanelView, goldButton, goldText, goldHidden, panelFacts } from './panels.js';
+import { highBidLabel, bidChoices } from './messages.js';
+import { renderPalmBeachPanels, setPanelView, goldButton, goldText, panelFacts } from './panels.js';
 
 // Sizes, in table pixels. The panel's own sizes (card, name) come from panelLayout() in layout.js.
 export const AUCTION_LAYOUT = Object.freeze({
-    prestigeTopGap: 10, prestigeHeight: 52, countMs: 600,
+    prestigeTopGap: 10, prestigeHeight: 62, countMs: 600,
     goldTopGap: 8, goldHeight: 50, toggleWidth: 62,
     buttonHeight: 84, buttonGap: 10,
-    infoGap: 28, titleHeight: 60, cardLineHeight: 46, amountHeight: 64, turnHeight: 46,
+    infoGap: 28, amountHeight: 64,
     cardGap: 14, cardSize: 800, hostWidth: 1117, hostBottom: 2128
 });
 
@@ -31,7 +31,7 @@ export function auctionPlaces(L, showGold, A = AUCTION_LAYOUT) {
     const buttonsTop = showGold ? goldTop + A.goldHeight + 6 : goldTop + 4;
     const buttonsHeight = 4 * A.buttonHeight + 3 * A.buttonGap;
     const infoTop = L.top + buttonsTop + buttonsHeight + A.infoGap;            // in the host (#left-panel-cards)
-    const cardTop = infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight + A.cardGap;
+    const cardTop = infoTop + A.amountHeight + A.cardGap;
     const cardSize = Math.min(A.cardSize, A.hostBottom - cardTop);
     return { prestigeTop, goldTop, buttonsTop, buttonsHeight, infoTop, cardTop, cardSize, cardLeft: Math.round((A.hostWidth - cardSize) / 2) };
 }
@@ -98,7 +98,7 @@ function draw(game, doc, L) {
         panel.classList.toggle('pb-panel-out', !isIn);
 
         // Prestige Points stay on screen during the auction, on the same gold plate as in the panel.
-        const prestigeTop = P.prestigeTop + 2;
+        const prestigeTop = P.prestigeTop;
         panel.appendChild(at(el(doc, 'pb-stat-plate'), 0, prestigeTop, L.width, A.prestigeHeight));
         panel.appendChild(at(el(doc, 'pb-stat-label pb-stat-label-prestige pb-auction-stat', 'Prestige'), 0, prestigeTop, L.width, A.prestigeHeight));
         const prestige = at(el(doc, 'pb-stat-value pb-stat-prestige pb-auction-stat', `${panelFacts(game, player).prestige}`), 0, prestigeTop, L.width, A.prestigeHeight);
@@ -145,14 +145,8 @@ function draw(game, doc, L) {
     // Under the buttons: the texts and the card.
     const box = at(el(doc, ''), 0, P.infoTop, A.hostWidth, P.cardTop + P.cardSize - P.infoTop);
     box.id = 'pb-auction';
-    let top = 0;
-    box.appendChild(at(el(doc, 'pb-auction-title', auctionTitle(game, current.kind)), 0, top, A.hostWidth, A.titleHeight)); top += A.titleHeight;
-    box.appendChild(at(el(doc, 'pb-auction-cardline', cardLine(current.card)), 0, top, A.hostWidth, A.cardLineHeight)); top += A.cardLineHeight;
-    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, !goldHidden(request.playerId)) : ''), 0, top, A.hostWidth, A.turnHeight); top += A.turnHeight;
-    turn.id = 'pb-auction-turn';
-    box.appendChild(turn);
     // Right over the card: "HIGHEST BID" and who holds it. The amount itself is on the card.
-    const amount = at(el(doc, 'pb-auction-amount', highBidLabel(game, auction)), 0, top, A.hostWidth, A.amountHeight);
+    const amount = at(el(doc, 'pb-auction-amount', highBidLabel(game, auction)), 0, 0, A.hostWidth, A.amountHeight);
     amount.id = 'pb-auction-amount';
     box.appendChild(amount);
 

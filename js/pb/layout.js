@@ -96,7 +96,8 @@ export function panelLayout(playerCount) {
     const diamondsTop = cardTop + cardHeight + 14;
     const statsTop = diamondsTop + 78;
     const statRow = 58;
-    const wonTop = statsTop + 3 * statRow + 16;
+    const prestigeRow = 70;                                    // the Prestige box is taller than the other lines, as in Boca Raton
+    const wonTop = statsTop + prestigeRow + 2 * statRow + 16;
     // Cards won (Lars, 25 Nov 2026): shown in true size (250 px, like the cards on the table and like Boca Raton),
     // one under the other. Up to 5 lie fully visible; with more than 5 they overlap, as in Boca: the first card
     // lies on top and each later card shows its lower part.
@@ -106,7 +107,7 @@ export function panelLayout(playerCount) {
     const hostTop = 16;                                         // #left-panel-cards starts 16 px below the top of the table
     const wonRoom = 2160 - 16 - hostTop - top - wonTop;        // from the first won card down to 16 px above the bottom of the table
     return {
-        width, gap, top, hostTop, nameHeight, cardTop, cardHeight, diamondsTop, statsTop, statRow, wonTop, wonSize, wonGap, wonRoom,
+        width, gap, top, hostTop, nameHeight, cardTop, cardHeight, diamondsTop, statsTop, statRow, prestigeRow, wonTop, wonSize, wonGap, wonRoom,
         left: (seat) => seat * (width + gap),        // inside #left-panel-cards (1118 px wide, 16 px from the screen edge)
         /** Position of the n-th won card (0, 1, 2, ...) of "total" cards, inside the panel. */
         wonCard: (n, total) => {

@@ -433,3 +433,10 @@ The numbers are fixed: if one is taken, the command stops with a message instead
 - The amount is shown in big gold numbers on a dark plate **in the middle of the card** ("25 Au"). It **counts up** from the old bid to the new one (0.6 seconds) when somebody bids. No number is shown before the first bid.
 - With 4 or 5 players the auctioned card is a little smaller than before, because the Prestige line takes room.
 - Checked in the browser (dev, 2 players): Prestige and gold under the cards, the label, the number counting 1 → 6. Not checked on screen: 3, 4 and 5 players, the Property Auction, the tutorial's auction chapters, the built version.
+
+## Auction: only "HIGHEST BID" over the card; Prestige box like Boca Raton (15 Dec 2026, asked by Lars)
+
+- The three texts over the auctioned card are removed ("LUXURY AUCTION · ROUND 1", the card's name and points, "PLAYER 2: BID OR PASS..."). Only "HIGHEST BID · PLAYER 2" is left (before the first bid: "NO BID YET · THE LOWEST BID IS 1 Au"). Whose turn it is shows in the lit buttons and the yellow name.
+- The amount on the card stands on its own: no plate, no frame. Gold numbers with a dark outline so they read on light and dark pictures.
+- The Prestige box has the size and colour of the Boca Raton game: dark blue, white text, 62 px high, large number. This replaces the gold plate of 10 Dec. (Sizes measured from Lars's Boca screenshot; the Boca project itself was not opened.)
+- Checked in the browser (dev, 2 players). Not checked on screen: 3, 4 and 5 players, the Property Auction, the tutorial's auction chapters, the built version.
