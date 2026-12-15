@@ -42,8 +42,8 @@ await check('17 Luxury Cards: 5 x 3 points, 7 x 2 points, 5 x 1 point; tiger 2 r
     assert.equal(new Set(R.LUXURY_CARDS.map(c => c.id)).size, 17);
 });
 
-await check('3 Property Cards: Mar-a-Lago 4, Gulf Stream Golf Course 3, Spanish River Park 2; 3 Auction Map Cards', () => {
-    assert.deepEqual(R.PROPERTY_CARDS.map(p => [p.name, p.points]), [['Mar-a-Lago', 4], ['Gulf Stream Golf Course', 3], ['Spanish River Park', 2]]);
+await check('3 Property Cards: Mar-a-Lago 4, Gulf Stream Golf Course 3, Spanish River Park 5 (digital version, Lars 15 Dec 2026; printed rulebook: 2); 3 Auction Map Cards', () => {
+    assert.deepEqual(R.PROPERTY_CARDS.map(p => [p.name, p.points]), [['Mar-a-Lago', 4], ['Gulf Stream Golf Course', 3], ['Spanish River Park', 5]]);
     assert.deepEqual(R.AUCTION_MAP_CARDS.map(c => c.propertyId).sort(), ['GULF_STREAM', 'MAR_A_LAGO', 'SPANISH_RIVER']);
 });
 

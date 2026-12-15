@@ -100,12 +100,12 @@ In the tables: **You** = the learner (Bright Shell). "Click" is what the learner
 | 4.7 | (no bubble) | | Roxana flips a Waterfront card | Roxana 1 Diamond |
 | 4.8 | Flip the last card. | The other Waterfront card | Click the Waterfront card | You 1 Diamond |
 | 4.9 | The last Luxury Card: Shoes, 1 Prestige Point. You may pass, and save your gold for the Property. | Your PASS button | Click PASS. Roxana bids 1 Au and takes the Shoes | Roxana 4 Prestige Points, 11 Au |
-| 4.10 | Now the Auction Map Card is flipped: Spanish River Park, worth 2 Prestige Points. | The Auction Map Card | Click NEXT. The other two Property Cards leave | |
+| 4.10 | Now the Auction Map Card is flipped: Spanish River Park, worth 5 Prestige Points. | The Auction Map Card | Click NEXT. The other two Property Cards leave | |
 | 4.11 | Some characters collect gold before "their" property is sold. Roxana takes 10 Au. | Roxana's character card | Click NEXT | Roxana 21 Au |
 | 4.12 | You need this card to win. Open with 5 Au. | Your +5 Au button | Click +5 Au. Roxana raises to 10 | Bid: Roxana 10 |
 | 4.13 | Raise by 5 again. | Your +5 Au button | Click +5 Au. Roxana raises to 20 | Bid: Roxana 20 |
-| 4.14 | Roxana has 21 Au. Bid 21 and she cannot go higher. | Your +1 Au button | Click +1 Au. Roxana passes | You 7 Au, 5 Prestige Points |
-| 4.15 | The game is over. You have 5 Prestige Points and Roxana has 4: you win! | The final scoring screen | Click NEXT | |
+| 4.14 | Roxana has 21 Au. Bid 21 and she cannot go higher. | Your +1 Au button | Click +1 Au. Roxana passes | You 7 Au, 8 Prestige Points |
+| 4.15 | The game is over. You have 8 Prestige Points and Roxana has 4: you win! | The final scoring screen | Click NEXT | |
 | 4.16 | On a tie, the player with the Property Card wins. After that, the most gold left. | The final scoring screen | Click NEXT | |
 | 4.17 | That is all of Palm Beach. Gather your friends! | The final scoring screen | Buttons: PLAY A REAL GAME (goes to the party menu) · CHAPTERS (the party menu with the chapter list open) | |
 

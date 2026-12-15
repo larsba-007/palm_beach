@@ -211,8 +211,8 @@ await check('Tiebreaker 1: the tied player holding the Property Card wins', () =
     const lux = (name) => ({ ...R.LUXURY_CARDS.find(c => c.name === name) });
     game.players[0].luxuryCards = [lux('Rocket'), lux('Hotel')];                   // 6, lots of gold
     game.players[0].gold = 50;
-    game.players[1].luxuryCards = [lux('Rings'), lux('Racehorse')];                // 4 + 2 = 6, has the property
-    game.players[1].property = { ...R.PROPERTY_CARDS[2] };
+    game.players[1].luxuryCards = [lux('Submarine')];                              // 3 + 3 = 6, has the property (Gulf Stream)
+    game.players[1].property = { ...R.PROPERTY_CARDS[1] };
     game.players[1].gold = 0;
     const result = R.finalScoring(game);
     assert.deepEqual(result.winners, [1]);
@@ -226,7 +226,7 @@ await check('Tiebreaker 2: no tied player has the property -> most gold left win
     game.players[0].gold = 7;
     game.players[1].luxuryCards = [lux('Submarine'), lux('Superyacht')];           // 6
     game.players[1].gold = 9;
-    game.players[2].property = { ...R.PROPERTY_CARDS[2] };                         // 2, not tied
+    game.players[2].property = { ...R.PROPERTY_CARDS[2] };                         // 5, not tied
     game.players[2].gold = 99;
     const result = R.finalScoring(game);
     assert.deepEqual(result.winners, [1]);

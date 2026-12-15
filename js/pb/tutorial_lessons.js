@@ -143,7 +143,7 @@ export const TUTORIAL_LESSONS = Object.freeze([
             { id: '4.8', who: 'YOU', do: { card: 3 }, side: 'above', text: 'Flip the last card.' },
             { id: '4.9', who: 'YOU', do: { pass: true }, text: 'The last Luxury Card: Shoes, 1 Prestige Point. You may pass, and save your gold for the Property.' },
             { id: '4.9b', who: 'OPPONENT', do: { bid: 1 } },
-            { id: '4.10', who: 'SAY', on: 'AUCTION_MAP_FLIPPED', point: 'auction-map', side: 'above', text: 'Now the Auction Map Card is flipped: Spanish River Park, worth 2 Prestige Points.', note: 'At the table, the other two Property Cards go back in the box.' },
+            { id: '4.10', who: 'SAY', on: 'AUCTION_MAP_FLIPPED', point: 'auction-map', side: 'above', text: 'Now the Auction Map Card is flipped: Spanish River Park, worth 5 Prestige Points.', note: 'At the table, the other two Property Cards go back in the box.' },
             { id: '4.11', who: 'SAY', on: 'CHARACTER_GOLD', point: 'character:1', text: 'Some characters collect gold before "their" property is sold. Roxana takes 10 Au.' },
             { id: '4.12', who: 'YOU', do: { bid: 5 }, text: 'You need this card to win. Open with 5 Au.' },
             { id: '4.12b', who: 'OPPONENT', do: { bid: 10 } },
@@ -151,7 +151,7 @@ export const TUTORIAL_LESSONS = Object.freeze([
             { id: '4.13b', who: 'OPPONENT', do: { bid: 20 } },
             // Roxana has 21 Au: after this bid the rules make her pass (she cannot afford 22).
             { id: '4.14', who: 'YOU', do: { bid: 21 }, text: 'Roxana has 21 Au. Bid 21 and she cannot go higher.' },
-            { id: '4.15', who: 'SAY', point: 'final', text: 'The game is over. You have 5 Prestige Points and Roxana has 4: you win!' },
+            { id: '4.15', who: 'SAY', point: 'final', text: 'The game is over. You have 8 Prestige Points and Roxana has 4: you win!' },
             { id: '4.16', who: 'SAY', point: 'final', text: 'On a tie, the player with the Property Card wins. After that, the most gold left.' },
             { id: '4.17', who: 'END', point: 'final', text: 'That is all of Palm Beach. Gather your friends!', buttons: [{ label: 'PLAY A REAL GAME', value: 'PLAY' }, { label: 'CHAPTERS', value: 'CHAPTERS' }] }
         ]

@@ -148,7 +148,7 @@ await check('Chapter 4: the last round, the Property Auction and the final scori
         ['PASS', 1, true],                                                               // 4.14: Roxana cannot afford 22
         ['AUCTION_WON', 0, 21]
     ]);
-    assert.deepEqual(game.players.map(p => [points(p), p.gold]), [[5, 7], [4, 21]]);
+    assert.deepEqual(game.players.map(p => [points(p), p.gold]), [[8, 7], [4, 21]]);
     assert.deepEqual(game.result.winners, [0]);
     assert.equal(game.result.decidedBy, 'POINTS');
     assert.equal(pb.choice, 'PLAY', 'the last bubble has buttons');

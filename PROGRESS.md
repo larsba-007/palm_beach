@@ -440,3 +440,19 @@ The numbers are fixed: if one is taken, the command stops with a message instead
 - The amount on the card stands on its own: no plate, no frame. Gold numbers with a dark outline so they read on light and dark pictures.
 - The Prestige box has the size and colour of the Boca Raton game: dark blue, white text, 62 px high, large number. This replaces the gold plate of 10 Dec. (Sizes measured from Lars's Boca screenshot; the Boca project itself was not opened.)
 - Checked in the browser (dev, 2 players). Not checked on screen: 3, 4 and 5 players, the Property Auction, the tutorial's auction chapters, the built version.
+
+## Spanish River Park is worth V = 5 Prestige Points in the digital game (15 Dec 2026, Lars's rule decision)
+
+**The digital game now differs from the printed rulebook on purpose.** Lars wants to playtest it digitally first; the physical rulebook is updated later if it works.
+
+| Property Card | Printed rulebook | Digital game |
+|---|---|---|
+| Mar-a-Lago | IV = 4 | IV = 4 (unchanged) |
+| Gulf Stream Golf Course | III = 3 | III = 3 (unchanged) |
+| Spanish River Park | II = 2 | **V = 5** |
+
+- Rules: `js/rules/data.js` (and the old Boca-style list in `js/data.js`). The on-screen rules text follows by itself ("worth 3–5 Prestige Points", "Spanish River Park (5)").
+- Pictures: the numeral is repainted from II to V on the Property Card (`public/assets/property_cards_front.webp`) and in the title of the Auction Map Card (`public/assets/auction_cards_front.webp`), with `scripts/edit-property-numeral.cjs`. The originals are in git history (commit e907618 and earlier). **Do not run that script again: it edits the pictures in place.**
+- Tutorial chapter 4: step 4.10 now says "worth 5 Prestige Points" and step 4.15 "You have 8 Prestige Points and Roxana has 4". `TUTORIAL_SCRIPT.md` updated the same way.
+- NOT changed: `docs/palm_beach/rules-palm-beach.md` and the rulebook PDF (they still say II = 2), and the print files in `assets_source/`.
+- Checked: the V on the Property Card on the table (dev). Not checked on screen: the flipped Auction Map Card for Spanish River in a real game, tutorial chapter 4, the built version.

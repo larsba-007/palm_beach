@@ -42,7 +42,7 @@ export function palmBeachRules() {
             'The last bidder pays the Bank and takes the card. If nobody bids, the card is removed from the game.'
         ] },
         { heading: 'THE PROPERTY AUCTION', paragraphs: [
-            'After the Luxury Auction in round 8, the Auction Map Card is flipped. It shows which Property Card is auctioned: Mar-a-Lago (4 points), Gulf Stream Golf Course (3) or Spanish River Park (2).',
+            'After the Luxury Auction in round 8, the Auction Map Card is flipped. It shows which Property Card is auctioned: Mar-a-Lago (4 points), Gulf Stream Golf Course (3) or Spanish River Park (5).',
             'Characters who collect gold before that property\'s auction take it now. Then the property is auctioned like a Luxury Card, and the game ends.'
         ] },
         { heading: 'WINNING', paragraphs: [

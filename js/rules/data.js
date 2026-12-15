@@ -116,7 +116,7 @@ export const PROPERTY_IDS = Object.freeze({
 export const PROPERTY_CARDS = Object.freeze([
     { id: PROPERTY_IDS.MAR_A_LAGO,    name: 'Mar-a-Lago',              points: 4 },
     { id: PROPERTY_IDS.GULF_STREAM,   name: 'Gulf Stream Golf Course', points: 3 },
-    { id: PROPERTY_IDS.SPANISH_RIVER, name: 'Spanish River Park',      points: 2 }
+    { id: PROPERTY_IDS.SPANISH_RIVER, name: 'Spanish River Park',      points: 5 }     // digital version: 5 since 15 Dec 2026 (Lars, for playtesting); the printed rulebook says II = 2
 ].map(c => Object.freeze({ ...c, kind: 'PROPERTY' })));
 
 // One Auction Map Card per property. One of the three is drawn at setup; it decides which property is auctioned.

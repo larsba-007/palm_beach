@@ -24,15 +24,15 @@ await check('Final scoring table: each tiebreaker step is explained in words', (
     const { game } = newGame(['ROXANA', 'FLAGLER', 'SKIP']);
     game.players[0].luxuryCards = [lux('Rocket'), lux('Hotel')];       // 6, 50 Au
     game.players[0].gold = 50;
-    game.players[1].luxuryCards = [lux('Rings'), lux('Racehorse')];    // 4 + 2 = 6, holds the property
-    game.players[1].property = { ...R.PROPERTY_CARDS[2] };
+    game.players[1].luxuryCards = [lux('Submarine')];                  // 3 + 3 = 6, holds the property (Gulf Stream)
+    game.players[1].property = { ...R.PROPERTY_CARDS[1] };
     let t = M.finalScoreTable(R.finalScoring(game));
     assert.equal(t.title, 'P2 WINS');
     assert.match(t.how, /the tied player holding the Property Card wins/);
     assert.deepEqual(t.rows.map(r => r.name), ['P2', 'P1', 'P3'], 'the winner is listed first even with less gold');
 
-    game.players[1].property = null;                                    // now 6 against 4: no tie
-    game.players[1].luxuryCards.push(lux('Art Gallery'));               // 6 against 6, no property
+    game.players[1].property = null;                                    // now 6 against 3: no tie
+    game.players[1].luxuryCards.push(lux('Superyacht'));                // 6 against 6, no property
     game.players[1].gold = 9;
     t = M.finalScoreTable(R.finalScoring(game));
     assert.equal(t.title, 'P1 WINS');
@@ -66,7 +66,7 @@ await check('Compendium rules are the Palm Beach rules, with no Boca Raton rule 
     assert.deepEqual(sections.map(s => s.heading), ['OBJECTIVE', 'A ROUND', 'MAP CARDS', 'DIAMONDS', 'RE-ROLLS', 'AUCTIONS', 'THE PROPERTY AUCTION', 'WINNING']);
     const text = JSON.stringify(sections);
     for (const must of ['Everyone starts with 5 Au', '8 rounds', 'lowest number starts the round', 'Roll 4–6. 8 Au', 'Roll 3–6. 6 Au', 'no roll. 1 Diamond', 'no roll. 3 Au',
-        '4 Diamonds (Mr. Flagler: 3)', 'Rounds 4 and 6 have two cards', 'lowest bid is 1 Au', 'never bid more gold than you have', 'Mar-a-Lago (4 points)', 'worth 2–4 Prestige Points']) {
+        '4 Diamonds (Mr. Flagler: 3)', 'Rounds 4 and 6 have two cards', 'lowest bid is 1 Au', 'never bid more gold than you have', 'Mar-a-Lago (4 points)', 'Spanish River Park (5)', 'worth 3–5 Prestige Points']) {
         assert.ok(text.includes(must), `the rules say: ${must}`);
     }
     for (const boca of [/15 Au PILE/i, /buy the top card/i, /row and column/i, /Extra Turn/i, /WATERFRONT \(4 Au\)/i, /Visitor/i, /final Waterfront card/i]) {

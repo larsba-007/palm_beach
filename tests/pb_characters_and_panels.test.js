@@ -73,7 +73,7 @@ await check('A panel shows gold, Prestige Points, re-rolls, Diamonds and the car
     game.currentPlayer = 0;
     game.startPlayer = 0;
     const f = P.panelFacts(game, roxana);
-    assert.deepEqual([f.gold, f.prestige, f.rerolls, f.diamonds], [21, 1 + 3 + 2, 2, 2]);
+    assert.deepEqual([f.gold, f.prestige, f.rerolls, f.diamonds], [21, 1 + 3 + 5, 2, 2]);
     assert.deepEqual(f.won.map(c => c.name), ['Spanish River Park', 'Tiger', 'Rocket'], 'the Property Card first, then Luxury Cards in the order won');
     assert.ok(f.isCurrent && f.isStartPlayer);
 });

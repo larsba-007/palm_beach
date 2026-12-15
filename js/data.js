@@ -101,7 +101,7 @@ export const AUCTION_SLOTS = [
 export const PROPERTY_CARDS = [
     { id: 0, name: "Mar-a-Lago", points: 4, spriteX: -500, mapY: 0 },
     { id: 1, name: "Gulf Stream", points: 3, spriteX: -250, mapY: -500 },
-    { id: 2, name: "Spanish River", points: 2, spriteX: 0, mapY: -1000 }
+    { id: 2, name: "Spanish River", points: 5, spriteX: 0, mapY: -1000 }
 ];
 
 export const FISCAL_TYPES = ['SAVER', 'MODERATE', 'SPENDER', 'CRAZY_SPENDER'];
