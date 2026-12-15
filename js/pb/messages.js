@@ -85,6 +85,12 @@ export function highBidLine(game, auction) {
     return `HIGHEST BID: ${auction.highBid} Au · ${nameOf(game, auction.highBidder).toUpperCase()}`;
 }
 
+/** The line right over the auctioned card. The amount itself is shown in big numbers on the card. */
+export function highBidLabel(game, auction) {
+    if (!auction || auction.highBidder === null) return 'NO BID YET · THE LOWEST BID IS 1 Au';
+    return `HIGHEST BID · ${nameOf(game, auction.highBidder).toUpperCase()}`;
+}
+
 /** Whose turn it is to bid. The player's gold is named only when the match shows gold during auctions. */
 export function bidTurnText(game, request, showGold = true) {
     const name = nameOf(game, request.playerId).toUpperCase();

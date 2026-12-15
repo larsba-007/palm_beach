@@ -3315,6 +3315,22 @@ input[type=range]::-webkit-slider-runnable-track {
     box-sizing: border-box;
     box-shadow: 0 0 60px rgba(243, 200, 13, 0.45), 0 25px 60px rgba(0, 0, 0, 0.5);
 }
+.pb-auction-card { display: flex; align-items: center; justify-content: center; }
+/* The highest bid in the middle of the card: gold numbers on a dark plate, readable on any card picture */
+.pb-auction-bid {
+    padding: 0.12em 0.32em 0.02em;
+    border-radius: 0.22em;
+    background: rgba(15, 23, 42, 0.88);
+    border: 6px solid #F3C80D;
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #F3C80D;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.pb-auction-stat { line-height: 52px; border-top: none; }
 .pb-auction-gold { font-weight: 900; font-size: 40px; line-height: 50px; text-align: center; color: #F3C80D; }
 /* The bid buttons under every character card. Dark for everyone except the bidder whose turn it is. */
 .pb-bid-btn {

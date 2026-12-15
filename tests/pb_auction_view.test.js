@@ -57,6 +57,9 @@ await check('The auction window says what is auctioned, the highest bid, who is 
     assert.equal(M.highBidLine(game, auction), 'HIGHEST BID: 3 Au · P3');
     assert.equal(M.highBidLine(game, R.createAuction([0, 1])), 'NO BID YET · THE LOWEST BID IS 1 Au');
     assert.equal(M.highBidLine(game, null), 'NO BID YET · THE LOWEST BID IS 1 Au');
+    // Over the card only "HIGHEST BID" and the name: the amount is shown in big numbers on the card (Lars, 15 Dec 2026).
+    assert.equal(M.highBidLabel(game, auction), 'HIGHEST BID · P3');
+    assert.equal(M.highBidLabel(game, null), 'NO BID YET · THE LOWEST BID IS 1 Au');
 });
 
 await check('Messages for a won card, an unsold card, a forced pass and the end of the game', () => {
@@ -124,7 +127,8 @@ await check('The auction lies on the left side under the character cards: gold, 
         const L = panelLayout(players);
         for (const showGold of [true, false]) {
             const P = auctionPlaces(L, showGold);
-            assert.ok(P.goldTop >= L.cardTop + L.cardHeight, 'the gold lies under the character card');
+            assert.ok(P.prestigeTop >= L.cardTop + L.cardHeight, 'the Prestige Points lie under the character card');
+            assert.ok(P.goldTop >= P.prestigeTop + A.prestigeHeight, 'the gold lies under the Prestige Points');
             assert.ok(P.buttonsTop >= (showGold ? P.goldTop + A.goldHeight : L.cardTop + L.cardHeight), 'the buttons lie under the gold (or under the card when gold is hidden)');
             assert.ok(P.infoTop >= L.top + P.buttonsTop + P.buttonsHeight, 'the texts lie under the buttons');
             assert.ok(P.cardTop >= P.infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight, 'the card lies under the texts');
@@ -138,6 +142,21 @@ await check('The auction lies on the left side under the character cards: gold, 
     assert.ok(!view.includes('FOLD'), 'the rulebook word is PASS');
     const panels = fs.readFileSync('js/pb/panels.js', 'utf8');
     assert.match(panels, /if \(view\.auction\) \{ host\.appendChild\(panel\); continue; \}/, 'during an auction the panels show only the name and the character card');
+});
+
+await check('The highest bid is shown large on the card and counts up when somebody bids', async () => {
+    const { countingValue, AUCTION_LAYOUT: A } = await import('../js/pb/auction_view.js');
+    assert.equal(countingValue(4, 9, 0), 4, 'starts at the old bid');
+    assert.equal(countingValue(4, 9, A.countMs), 9, 'ends at the new bid');
+    assert.equal(countingValue(4, 9, 99999), 9);
+    let last = 4;
+    for (let ms = 0; ms <= A.countMs; ms += 20) { const v = countingValue(4, 9, ms); assert.ok(v >= last && v <= 9, 'only ever counts up'); last = v; }
+    assert.equal(countingValue(0, 1, A.countMs / 2), 0);
+    assert.equal(countingValue(7, 7, 10), 7);
+    const view = fs.readFileSync('js/pb/auction_view.js', 'utf8');
+    assert.ok(view.includes("number.id = 'pb-auction-bid'") && view.includes('picture.appendChild(number)'), 'the number lies on the card');
+    assert.ok(view.includes("prestige.id = `pb-prestige-${player.id}`"), 'Prestige Points stay on screen during the auction');
+    assert.ok(fs.readFileSync('index.css', 'utf8').includes('.pb-auction-bid {'));
 });
 
 await check('Gold on screen: every player has a HIDE button next to their gold; pressed, the gold shows "?" and the button says SHOW', async () => {

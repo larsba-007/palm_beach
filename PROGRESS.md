@@ -425,3 +425,11 @@ So Palm Beach and Boca Raton never collide on the same computer (Boca keeps the 
 - http://localhost:4274/game/ : the built version in a subfolder, like itch.io (`node scripts/serve-subfolder.cjs`)
 
 The numbers are fixed: if one is taken, the command stops with a message instead of moving to another number. All three show the same web edition. Older notes in this file that say 5173, 4173 or 4174 mean these.
+
+## Auction: Prestige stays on screen, the highest bid large on the card (15 Dec 2026, asked by Lars)
+
+- Under every character card during an auction: **Prestige** (the gold plate), then the gold with HIDE / SHOW, then the bid buttons.
+- The texts are now: auction name, card name, whose turn it is, and right over the card **"HIGHEST BID · PLAYER 2"** (or "NO BID YET · THE LOWEST BID IS 1 Au").
+- The amount is shown in big gold numbers on a dark plate **in the middle of the card** ("25 Au"). It **counts up** from the old bid to the new one (0.6 seconds) when somebody bids. No number is shown before the first bid.
+- With 4 or 5 players the auctioned card is a little smaller than before, because the Prestige line takes room.
+- Checked in the browser (dev, 2 players): Prestige and gold under the cards, the label, the number counting 1 → 6. Not checked on screen: 3, 4 and 5 players, the Property Auction, the tutorial's auction chapters, the built version.

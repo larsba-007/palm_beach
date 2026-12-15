@@ -1,22 +1,24 @@
 // Palm Beach table: the auction, on the left side of the table (Lars, 10 Dec 2026).
 // While a card is auctioned the left side shows only the names and character cards (js/pb/panels.js),
 // and this file draws the rest under them:
-//   under every character card: that player's gold (if the match shows it) and the bid buttons
-//                               +1 Au, +3 Au, +5 Au and PASS. Only the bidder whose turn it is has lit buttons.
-//   under the buttons:          the auction's name, the card's name, the highest bid and whose turn it is
-//   under that:                 the card that is auctioned, large.
+//   under every character card: that player's Prestige Points, their gold (with HIDE / SHOW) and the bid
+//                               buttons +1 Au, +3 Au, +5 Au and PASS. Only the bidder whose turn it is has lit buttons.
+//   under the buttons:          the auction's name, the card's name, whose turn it is, and "HIGHEST BID"
+//   under that:                 the card that is auctioned, large, with the highest bid in big numbers on it.
+//                               The number counts up when somebody bids (Lars, 15 Dec 2026).
 // The rules of the auction are in js/rules/auction.js; this file only shows and asks.
 // It is written as one separate part so the same auction can be moved to Boca Raton later.
 // Everything is placed with absolute pixels inside the scaled table (3840 x 2160 canvas).
 
 import { LUXURY_CARD_SPRITE_URL, PROPERTY_SPRITE_URL } from '../data.js';
 import { luxuryFrontSprite, propertyFrontSprite } from './layout.js';
-import { auctionTitle, cardLine, highBidLine, bidTurnText, bidChoices } from './messages.js';
-import { renderPalmBeachPanels, setPanelView, goldButton, goldText, goldHidden } from './panels.js';
+import { auctionTitle, cardLine, highBidLabel, bidTurnText, bidChoices } from './messages.js';
+import { renderPalmBeachPanels, setPanelView, goldButton, goldText, goldHidden, panelFacts } from './panels.js';
 
 // Sizes, in table pixels. The panel's own sizes (card, name) come from panelLayout() in layout.js.
 export const AUCTION_LAYOUT = Object.freeze({
-    goldTopGap: 12, goldHeight: 50, toggleWidth: 62,
+    prestigeTopGap: 10, prestigeHeight: 52, countMs: 600,
+    goldTopGap: 8, goldHeight: 50, toggleWidth: 62,
     buttonHeight: 84, buttonGap: 10,
     infoGap: 28, titleHeight: 60, cardLineHeight: 46, amountHeight: 64, turnHeight: 46,
     cardGap: 14, cardSize: 800, hostWidth: 1117, hostBottom: 2128
@@ -24,16 +26,41 @@ export const AUCTION_LAYOUT = Object.freeze({
 
 /** Where the auction's parts lie under the character cards (used by the drawing and by the tests). */
 export function auctionPlaces(L, showGold, A = AUCTION_LAYOUT) {
-    const goldTop = L.cardTop + L.cardHeight + A.goldTopGap;
+    const prestigeTop = L.cardTop + L.cardHeight + A.prestigeTopGap;
+    const goldTop = prestigeTop + A.prestigeHeight + A.goldTopGap;
     const buttonsTop = showGold ? goldTop + A.goldHeight + 6 : goldTop + 4;
     const buttonsHeight = 4 * A.buttonHeight + 3 * A.buttonGap;
     const infoTop = L.top + buttonsTop + buttonsHeight + A.infoGap;            // in the host (#left-panel-cards)
     const cardTop = infoTop + A.titleHeight + A.cardLineHeight + A.amountHeight + A.turnHeight + A.cardGap;
     const cardSize = Math.min(A.cardSize, A.hostBottom - cardTop);
-    return { goldTop, buttonsTop, buttonsHeight, infoTop, cardTop, cardSize, cardLeft: Math.round((A.hostWidth - cardSize) / 2) };
+    return { prestigeTop, goldTop, buttonsTop, buttonsHeight, infoTop, cardTop, cardSize, cardLeft: Math.round((A.hostWidth - cardSize) / 2) };
 }
 
 let current = null;     // the auction on screen: { kind, card, request, resolve }
+
+// The big number on the card counts up from the old highest bid to the new one.
+let count = { from: 0, to: 0, start: 0, timer: null };
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+/** The number to show at this moment while counting from one bid up to the next (also used by the tests). */
+export function countingValue(from, to, elapsedMs, totalMs = AUCTION_LAYOUT.countMs) {
+    if (elapsedMs >= totalMs || to <= from) return to;
+    return from + Math.floor((to - from) * Math.max(0, elapsedMs) / totalMs);
+}
+const shownBid = () => countingValue(count.from, count.to, clock() - count.start);
+
+function countTo(highBid, doc) {
+    if (highBid === count.to) return;
+    count = { from: highBid > count.to ? shownBid() : highBid, to: highBid, start: clock(), timer: count.timer };
+    if (count.timer || typeof requestAnimationFrame === 'undefined') return;
+    const tick = () => {
+        const value = shownBid();
+        const number = doc.getElementById('pb-auction-bid');
+        if (number) number.textContent = `${value} Au`;
+        count.timer = value < count.to && current ? requestAnimationFrame(tick) : null;
+    };
+    count.timer = requestAnimationFrame(tick);
+}
 
 function el(doc, className, text) {
     const e = doc.createElement('div');
@@ -69,6 +96,14 @@ function draw(game, doc, L) {
         panel.classList.toggle('pb-panel-current', isTurn);
         panel.classList.toggle('pb-panel-highest', isHighest);
         panel.classList.toggle('pb-panel-out', !isIn);
+
+        // Prestige Points stay on screen during the auction, on the same gold plate as in the panel.
+        const prestigeTop = P.prestigeTop + 2;
+        panel.appendChild(at(el(doc, 'pb-stat-plate'), 0, prestigeTop, L.width, A.prestigeHeight));
+        panel.appendChild(at(el(doc, 'pb-stat-label pb-stat-label-prestige pb-auction-stat', 'Prestige'), 0, prestigeTop, L.width, A.prestigeHeight));
+        const prestige = at(el(doc, 'pb-stat-value pb-stat-prestige pb-auction-stat', `${panelFacts(game, player).prestige}`), 0, prestigeTop, L.width, A.prestigeHeight);
+        prestige.id = `pb-prestige-${player.id}`;
+        panel.appendChild(prestige);
 
         // The player's gold with its HIDE / SHOW button (no button in the tutorial: the gold line is centred there).
         const toggle = goldButton(game, player, doc);
@@ -113,12 +148,13 @@ function draw(game, doc, L) {
     let top = 0;
     box.appendChild(at(el(doc, 'pb-auction-title', auctionTitle(game, current.kind)), 0, top, A.hostWidth, A.titleHeight)); top += A.titleHeight;
     box.appendChild(at(el(doc, 'pb-auction-cardline', cardLine(current.card)), 0, top, A.hostWidth, A.cardLineHeight)); top += A.cardLineHeight;
-    const amount = at(el(doc, 'pb-auction-amount', highBidLine(game, auction)), 0, top, A.hostWidth, A.amountHeight); top += A.amountHeight;
-    amount.id = 'pb-auction-amount';
-    box.appendChild(amount);
-    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, !goldHidden(request.playerId)) : ''), 0, top, A.hostWidth, A.turnHeight);
+    const turn = at(el(doc, 'pb-auction-turn', request ? bidTurnText(game, request, !goldHidden(request.playerId)) : ''), 0, top, A.hostWidth, A.turnHeight); top += A.turnHeight;
     turn.id = 'pb-auction-turn';
     box.appendChild(turn);
+    // Right over the card: "HIGHEST BID" and who holds it. The amount itself is on the card.
+    const amount = at(el(doc, 'pb-auction-amount', highBidLabel(game, auction)), 0, top, A.hostWidth, A.amountHeight);
+    amount.id = 'pb-auction-amount';
+    box.appendChild(amount);
 
     const picture = at(el(doc, 'pb-auction-card'), P.cardLeft, P.cardTop - P.infoTop, P.cardSize, P.cardSize);
     picture.id = 'pb-auction-card';
@@ -128,6 +164,15 @@ function draw(game, doc, L) {
     picture.style.backgroundImage = `url('${current.kind === 'PROPERTY' ? PROPERTY_SPRITE_URL : LUXURY_CARD_SPRITE_URL}')`;
     picture.style.backgroundSize = `${w}px ${h}px`;
     picture.style.backgroundPosition = `${sprite.x * f}px ${sprite.y * f}px`;
+    // The highest bid, large, in the middle of the card. It counts up when somebody bids.
+    const highBid = auction && auction.highBidder !== null ? auction.highBid : 0;
+    countTo(highBid, doc);
+    if (highBid > 0) {
+        const number = el(doc, 'pb-auction-bid', `${shownBid()} Au`);
+        number.id = 'pb-auction-bid';
+        number.style.fontSize = `${Math.round(P.cardSize * 0.26)}px`;
+        picture.appendChild(number);
+    }
     box.appendChild(picture);
     host.appendChild(box);
 }
@@ -135,6 +180,7 @@ function draw(game, doc, L) {
 /** Starts showing the auction of this card. */
 export function openAuction(game, kind, card, doc = document) {
     current = { kind, card, request: null, resolve: null };
+    count = { from: 0, to: 0, start: 0, timer: count.timer };
     setPanelView({ auction: true, afterRender: draw });
     renderPalmBeachPanels(game, doc);
 }
@@ -168,7 +214,7 @@ export function closeAuction(doc = document) {
     current = null;
     setPanelView({ auction: false, afterRender: null });
     doc.getElementById('pb-auction')?.remove();
-    doc.querySelectorAll('.pb-bid-group, .pb-auction-gold').forEach(e => e.remove());
+    doc.querySelectorAll('.pb-bid-group, .pb-auction-gold, .pb-auction-stat, .pb-panel .pb-stat-plate').forEach(e => e.remove());
     doc.querySelectorAll('.pb-panel-highest, .pb-panel-out').forEach(e => e.classList.remove('pb-panel-highest', 'pb-panel-out'));
 }
 
