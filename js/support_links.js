@@ -22,8 +22,7 @@
 export const SUPPORT_US = {
     buttonLabel: "THE BOARD GAME",
     title: "PLAY IT ON YOUR TABLE",
-    // The quiet link on the final scoring screen that opens this popup (web edition only).
-    gameOverLink: "Liked it? It's a real board game \u2192",
+    // After GAME OVER the popup opens by itself when the player presses PLAY AGAIN or PARTY MENU (js/game.js).
 
     offers: [
         {

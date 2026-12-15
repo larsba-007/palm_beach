@@ -93,23 +93,28 @@ await check('Final screen and leaving: PLAY AGAIN and PARTY MENU, RESIGN returns
     assert.match(end, /'PARTY MENU'[\s\S]{0,120}done\('MENU'\)/);
     assert.ok(!/\.gold\s*[+\-]=|prestige\s*[+\-]=/.test(end), 'the screen only shows the scores');
     const match = fs.readFileSync('js/pb/match.js', 'utf8');
-    assert.match(match, /case 'GAME_OVER': \{[\s\S]{0,800}await showFinalScreen\(game, \{ boardGameLink, stats: finalStats\(stats, game\) \}\);\s*if \(isCurrent\(\)\) onFinished\(choice\);/);
+    assert.match(match, /case 'GAME_OVER': \{[\s\S]{0,800}await showFinalScreen\(game, \{ stats: finalStats\(stats, game\) \}\);\s*if \(isCurrent\(\)\) onFinished\(choice\);/);
     for (const cleaned of ['hideDice()', 'closeAuction()', 'closeFinalScreen()', 'closeCheatSheet()', 'frameRow(null)', "setStatus('', '')"]) {
         assert.ok(match.slice(match.indexOf('export function leavePalmBeachMatch')).includes(cleaned), `leaving a match runs ${cleaned}`);
     }
     const game = fs.readFileSync('js/game.js', 'utf8');
     assert.match(game, /export function confirmResign\(\) \{[\s\S]{0,260}if \(state\.pb\) \{[\s\S]{0,200}leavePalmBeachTable\(false\);\s*return;/);
     assert.match(game, /export function leavePalmBeachTable\(playAgain = false\) \{\s*if \(state\.pb && state\.pb\.closeTutorial\) state\.pb\.closeTutorial\(\);\s*leavePalmBeachMatch\(\);\s*state\.pb = null;/);
-    assert.match(game, /onFinished: \(choice\) => leavePalmBeachTable\(choice === 'AGAIN'\)/);
+    assert.match(game, /onFinished: \(choice\) => \{[\s\S]{0,200}leavePalmBeachTable\(choice === 'AGAIN'\)/);
 });
 
-await check('The link to the board game popup is on the final screen in the web edition only, and the popup never opens by itself', () => {
+await check('After GAME OVER, PLAY AGAIN or PARTY MENU first shows the board game popup (web edition); closing it goes on', () => {
     const game = fs.readFileSync('js/game.js', 'utf8');
-    assert.match(game, /boardGameLink: \(window\.GameConfig && window\.GameConfig\.isWeb\) \? SUPPORT_US\.gameOverLink : ''/);
+    assert.match(game, /const goOn = \(\) => \{ if \(state\.pb === thisMatch\) leavePalmBeachTable\(choice === 'AGAIN'\); \};/);
+    assert.match(game, /if \(window\.GameConfig && window\.GameConfig\.isWeb && window\.app && window\.app\.showSupportModal\) window\.app\.showSupportModal\(goOn\);\s*else goOn\(\);/, 'the Steam editions go straight on');
+    const main = fs.readFileSync('js/main.js', 'utf8');
+    assert.match(main, /if \(!GameConfig\.isWeb \|\| !modal \|\| !list\) \{ if \(then\) then\(\); return; \}/, 'if the popup cannot be shown the player is never stuck');
+    assert.match(main, /const then = app\._supportAfterClose;\s*app\._supportAfterClose = null;\s*if \(then\) then\(\);/, 'closing the popup goes on, once');
+    // The quiet "Liked it?" link under GAME OVER is gone (Lars, 16 Dec 2026).
     const end = fs.readFileSync('js/pb/end_screen.js', 'utf8');
-    assert.match(end, /if \(boardGameLink\) \{/);
-    assert.ok(!/setTimeout\([^)]*showSupportModal/.test(end), 'no timer opens the popup');
-    assert.equal([...end.matchAll(/showSupportModal\(\)/g)].length, 1, 'only the link opens it');
+    assert.ok(!/boardGameLink|showSupportModal|pb-final-link/.test(end));
+    assert.ok(!fs.readFileSync('index.css', 'utf8').includes('.pb-final-link'));
+    assert.ok(!fs.readFileSync('js/support_links.js', 'utf8').includes('gameOverLink'));
 });
 
 await check('Sounds: round start, turn change, dice, flip, gold, bids, pass, win and the winner song', () => {

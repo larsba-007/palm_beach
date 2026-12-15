@@ -2961,11 +2961,15 @@ const app = {
         }
     },
 
-    showSupportModal: () => {
-        if (!GameConfig.isWeb) return;
+    // afterClose (optional): what happens when the player closes the popup. Used after GAME OVER: the popup is
+    // shown first, then the new game or the party menu (Lars, 16 Dec 2026). If the popup cannot be shown
+    // (not the web edition), it happens at once, so the player is never stuck.
+    showSupportModal: (afterClose) => {
+        const then = typeof afterClose === 'function' ? afterClose : null;
         const modal = document.getElementById('support-modal');
         const list = document.getElementById('support-offers');
-        if (!modal || !list) return;
+        if (!GameConfig.isWeb || !modal || !list) { if (then) then(); return; }
+        app._supportAfterClose = then;
         app.preloadSupportBanner();
 
         document.getElementById('support-title').innerText = SUPPORT_US.title;
@@ -2980,6 +2984,9 @@ const app = {
     closeSupportModal: () => {
         const modal = document.getElementById('support-modal');
         if (modal) modal.classList.add('hidden');
+        const then = app._supportAfterClose;
+        app._supportAfterClose = null;
+        if (then) then();
     },
 
     showStartPromoModal: () => {

@@ -11,7 +11,6 @@ import { setPanelView, resetGoldHidden } from './pb/panels.js';
 import { createLessonGame } from './pb/tutorial_engine.js';
 import { getLesson, nextLesson, TUTORIAL_LESSONS } from './pb/tutorial_lessons.js';
 import { runPalmBeachLesson } from './pb/tutorial_view.js';
-import { SUPPORT_US } from './support_links.js';
 import { setupBoard, initPlayerCards, updateUI, updateCardVisuals, animateCellFlip, flyTextAnimation, flyCardAnimation, rollDiceVisual, getCharacterCardStyle, loadHighScores, setupAuctionVisuals, showAuctionBonusPopup, animateAuctionWin, triggerWaveAnimation, animateJaegaSetup, animateRoxanaSetup, showVariationSplash, centerBoardView, highlightTargetCell, clearTargetHighlight, showTurnBanner, hideDiceOverlay } from './ui.js';
 import * as Debug from './debug.js';
 import { TutorialManager } from './tutorial.js';
@@ -456,9 +455,12 @@ export function initGame() {
         runPalmBeachMatch(thisMatch, {
             isCurrent: () => state.pb === thisMatch,
             // The final scoring screen: PLAY AGAIN (same players, new draft) or PARTY MENU.
-            onFinished: (choice) => leavePalmBeachTable(choice === 'AGAIN'),
-            // The quiet link to the board game popup exists in the web edition only.
-            boardGameLink: (window.GameConfig && window.GameConfig.isWeb) ? SUPPORT_US.gameOverLink : ''
+            // Web edition: the board game popup (Kickstarter, Steam) is shown first; closing it goes on.
+            onFinished: (choice) => {
+                const goOn = () => { if (state.pb === thisMatch) leavePalmBeachTable(choice === 'AGAIN'); };
+                if (window.GameConfig && window.GameConfig.isWeb && window.app && window.app.showSupportModal) window.app.showSupportModal(goOn);
+                else goOn();
+            }
         }).catch(() => {});
         document.getElementById('game-ui').classList.remove('opacity-0', 'pointer-events-none');
         centerBoardView();

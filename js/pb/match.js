@@ -29,7 +29,7 @@ import {
  * @param {{game: object, rng: object}} pb  the Palm Beach game made in js/pb/table.js
  * @param {{isCurrent?: () => boolean}} [options]  isCurrent says whether this match is still the one on the table
  */
-export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished = () => {}, boardGameLink = '', play = playGame, guide = null } = {}) {
+export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished = () => {}, play = playGame, guide = null } = {}) {
     const { game, rng } = pb;
     const stats = createMatchStats(game);
     ensureCheatSheetButton();
@@ -234,7 +234,7 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
                 // In the tutorial the final scoring is only shown: the lesson's own bubbles end it.
                 if (guide) { showFinalScreen(game, { buttons: false, stats: finalStats(stats, game) }); break; }
                 // The final scoring screen. PLAY AGAIN or PARTY MENU: the caller decides what happens next.
-                const choice = await showFinalScreen(game, { boardGameLink, stats: finalStats(stats, game) });
+                const choice = await showFinalScreen(game, { stats: finalStats(stats, game) });
                 if (isCurrent()) onFinished(choice);
                 break;
             }

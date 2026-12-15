@@ -9,7 +9,7 @@
 3. **VIP link under the main button**, as a plain text link (not a button).
 4. **Steam is a smaller second card.**
 5. **No 50 % badge until the real shop page exists.** Today the Steam-key link is a placeholder that opens the backhansgames.com front page, so the popup promises an offer the page doesn't show.
-6. **A quiet link on the game-over screen**, under the main button, that opens the same popup. The popup never opens by itself.
+6. **After GAME OVER** (changed by Lars, 16 Dec 2026): when the player presses PLAY AGAIN or PARTY MENU, the popup is shown first; closing it goes on to the new game or the party menu. The quiet "Liked it?" link is removed. (Before: a quiet link, and the popup never opened by itself.)
 7. **Tracking stays:** the UTM tags on every link. If Lars makes a custom referral tag for the Kickstarter page, it is added to the Kickstarter link in `js/support_links.js`.
 
 Copy rules (from the Kickstarter notes): never write "click Notify me for 10 % off". Boca Raton = push your luck, Palm Beach = bidding.

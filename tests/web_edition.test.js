@@ -689,7 +689,6 @@ console.log('Running Web Edition regression tests...\n');
 {
     assert.equal(SUPPORT_US.buttonLabel, 'THE BOARD GAME');
     assert.equal(SUPPORT_US.title, 'PLAY IT ON YOUR TABLE');
-    assert.equal(SUPPORT_US.gameOverLink, "Liked it? It's a real board game \u2192");
     assert.equal(SUPPORT_US.offers.length, 2);
     const [board, steam] = SUPPORT_US.offers;
     // 1. Kickstarter is the main action and comes first
@@ -802,7 +801,7 @@ console.log('Running Web Edition regression tests...\n');
     assert.ok(main.includes("'#start-promo-modal', '#support-modal'"));
 
     // Opens only on a click, only on Web, never from a timer or promo path
-    assert.match(main, /showSupportModal: \(\) => \{\s*if \(!GameConfig\.isWeb\) return;/);
+    assert.match(main, /showSupportModal: \(afterClose\) => \{[\s\S]{0,300}if \(!GameConfig\.isWeb \|\| !modal \|\| !list\) \{ if \(then\) then\(\); return; \}/);
     const calls = [...main.matchAll(/showSupportModal\(/g)].length;
     assert.equal(calls, 0, 'nothing in main.js calls showSupportModal (it is only defined there)');
     assert.equal([...html.matchAll(/showSupportModal\(\)/g)].length, 1, 'only the Support button opens it');
@@ -825,7 +824,7 @@ console.log('Running Web Edition regression tests...\n');
 
 // Test 38: Support Us banner photo, close button readable on white, badge is plain text (not a button look)
 {
-    // The banner file: 2560x900 WebP, light enough for a popup
+    // The banner file: 2560x1100 WebP (the box behind the Palm Beach board, Lars's photo of 16 Dec 2026), light enough for a popup
     const b = fs.readFileSync(path.join(root, 'public/assets/board_game_support_us.webp'));
     assert.equal(b.toString('ascii', 8, 12), 'WEBP');
     const kind = b.toString('ascii', 12, 16);
@@ -833,7 +832,7 @@ console.log('Running Web Edition regression tests...\n');
     if (kind === 'VP8X') { w = 1 + b.readUIntLE(24, 3); h = 1 + b.readUIntLE(27, 3); }
     else if (kind === 'VP8L') { const v = b.readUInt32LE(21); w = 1 + (v & 0x3fff); h = 1 + ((v >> 14) & 0x3fff); }
     else { w = b.readUInt16LE(26) & 0x3fff; h = b.readUInt16LE(28) & 0x3fff; }
-    assert.deepEqual([w, h], [2560, 900], `banner is ${w}x${h}`);
+    assert.deepEqual([w, h], [2560, 1100], `banner is ${w}x${h}`);
     assert.ok(b.length < 500 * 1024, 'banner stays under 500 KB');
 
     const html = read('index.html');
@@ -844,7 +843,7 @@ console.log('Running Web Edition regression tests...\n');
     const img = popup.match(/<img id="support-banner"[^>]*>/);
     assert.ok(img, 'banner element exists');
     assert.ok(!/\ssrc=/.test(img[0]), 'no src in the markup');
-    assert.ok(img[0].includes('aspect-[2560/900]') && img[0].includes('w-[2000px]') && img[0].includes('-mt-16'), 'full popup width, reserved height, no gap above');
+    assert.ok(img[0].includes('aspect-[2560/1100]') && img[0].includes('w-[2000px]') && img[0].includes('-mt-16'), 'full popup width, reserved height, no gap above');
     assert.ok(img[0].includes('alt="'), 'has alt text');
     assert.ok(popup.indexOf('id="support-banner"') < popup.indexOf('aria-label="Close"'), 'banner comes before the close button');
     assert.match(popup, /id="support-inner" class="[^"]*overflow-hidden/, 'banner is clipped to the rounded corners');
@@ -854,7 +853,7 @@ console.log('Running Web Edition regression tests...\n');
     // Loading: Web only, on hover/touch of the button or when opened; never mentioned in the Steam-shared markup
     assert.match(main, /preloadSupportBanner: \(\) => \{\s*if \(!GameConfig\.isWeb\) return;/);
     assert.ok(main.includes("banner.src = new URL(/* @vite-ignore */ '../assets/board_game_support_us.webp', import.meta.url).href;"));
-    assert.match(main, /if \(!modal \|\| !list\) return;\s*app\.preloadSupportBanner\(\);/, 'opening the popup loads the banner');
+    assert.match(main, /app\._supportAfterClose = then;\s*app\.preloadSupportBanner\(\);/, 'opening the popup loads the banner');
     assert.match(html, /id="v3-support-btn" onclick="app\.showSupportModal\(\)" onmouseenter="app\.preloadSupportBanner\(\)" ontouchstart="app\.preloadSupportBanner\(\)"/);
     assert.ok(!html.includes('board_game_support_us.webp'), 'index.html (shared with Steam) never requests the picture');
     assert.ok(!read('index.css').includes('board_game_support_us'), 'no CSS reference either');

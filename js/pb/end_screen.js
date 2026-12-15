@@ -41,11 +41,10 @@ const BADGE_CLASS = { 'RICH': 'pb-end-badge-good', 'LUCKY': 'pb-end-badge-good',
 
 /**
  * Shows the final scoring. Returns a Promise with what the players chose: 'AGAIN' or 'MENU'.
- * @param {{boardGameLink?: string, buttons?: boolean, stats?: object}} [options]
- *   boardGameLink: text of the quiet link to the board game popup (web edition only)
+ * @param {{buttons?: boolean, stats?: object}} [options]
  *   stats: the match numbers from finalStats() in js/pb/stats.js (duration, stat lines and badges)
  */
-export function showFinalScreen(game, { boardGameLink = '', buttons = true, stats = null } = {}, doc = document) {
+export function showFinalScreen(game, { buttons = true, stats = null } = {}, doc = document) {
     const wrapper = doc.getElementById('board-wrapper');
     if (!wrapper) return Promise.resolve('MENU');
     doc.getElementById('pb-final-layer')?.remove();
@@ -120,11 +119,6 @@ export function showFinalScreen(game, { boardGameLink = '', buttons = true, stat
         const mid = Math.round(width / 2);
         box.appendChild(at(button(doc, 'PLAY AGAIN', 'pb-dialog-btn pb-dialog-btn-primary pb-final-btn', () => done('AGAIN')), mid - 640, buttonsTop, 600, 130));
         box.appendChild(at(button(doc, 'PARTY MENU', 'pb-dialog-btn pb-final-btn', () => done('MENU')), mid + 40, buttonsTop, 600, 130));
-        if (boardGameLink) {
-            // A quiet link (not a button) that opens the board game popup. The popup never opens by itself.
-            const open = () => { if (typeof window !== 'undefined' && window.app?.showSupportModal) window.app.showSupportModal(); };
-            layer.appendChild(at(button(doc, boardGameLink, 'pb-final-link', open), 1320, 290 + height + 24, 1200, 70));
-        }
     });
 }
 

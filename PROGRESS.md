@@ -456,3 +456,11 @@ The numbers are fixed: if one is taken, the command stops with a message instead
 - Tutorial chapter 4: step 4.10 now says "worth 5 Prestige Points" and step 4.15 "You have 8 Prestige Points and Roxana has 4". `TUTORIAL_SCRIPT.md` updated the same way.
 - NOT changed: `docs/palm_beach/rules-palm-beach.md` and the rulebook PDF (they still say II = 2), and the print files in `assets_source/`.
 - Checked: the V on the Property Card on the table (dev). Not checked on screen: the flipped Auction Map Card for Spanish River in a real game, tutorial chapter 4, the built version.
+
+## Board game popup after GAME OVER, new banner photo (16 Dec 2026, asked by Lars)
+
+- **Flow:** on the GAME OVER screen, PLAY AGAIN or PARTY MENU first opens the board game popup (Kickstarter, Steam). Closing it (X, CLOSE or a click outside) goes on to the new game or the party menu. Web edition only; the Steam editions go straight on. This replaces the earlier rule "the popup never opens by itself" (`SUPPORT_POPUP.md` point 6 updated).
+- **Removed:** the quiet line "Liked it? It's a real board game" under GAME OVER.
+- **New banner:** Lars's photo A6701567.JPG (the box standing behind the Palm Beach board), cut to 2560 x 1100 and saved as `public/assets/board_game_support_us.webp` (155 KB). The banner in the popup is a little taller than before (2560:1100 instead of 2560:900). The old banner is in `_to_delete/old_art/`.
+- The THE BOARD GAME button in the party menu opens the same popup as before.
+- Checked in the browser (dev): PLAY AGAIN -> popup -> CLOSE -> new match; PARTY MENU -> popup -> X -> party menu; no "Liked it?" line. Not checked: the built version, a small or phone-sized window, the tutorial's own end screen (it has no such buttons).
