@@ -80,7 +80,9 @@ export function luxuryCardsInRound(round) {
 // Column 0 = Lagoon, 1 = Waterfront (Lagoon side), 2-5 = Block, 6 = Waterfront (Atlantic side), 7 = Atlantic.
 // The bonus circles on the cards (orange #DC7314 for landmarks, red #96141E for +5 since 17 Dec 2026; yellow in the first print files) (assets_source/palm_beach_print/map_cards/_sprite_positions.csv):
 const PRINTED_BONUS = {
-    2: 5, 5: 5, 10: 5, 19: 5, 27: 5, 45: 5, 52: 5, 60: 5, 61: 5,      // 9 Block Bonus Cards
+    // 9 Block Bonus Cards, as on the printed cards (Lars, 17 Dec 2026): W1, W8 | B3, B4, B5, B14, B17 | E1, E6.
+    // (The print files had three circles on the wrong cards: 10, 27, 61. Moved by scripts/move-block-bonus-circles.cjs.)
+    2: 5, 58: 5, 11: 5, 12: 5, 19: 5, 52: 5, 60: 5, 5: 5, 45: 5,
     15: 2, 16: 2, 21: 2, 34: 2, 44: 2, 49: 2, 51: 2, 59: 2,            // 8 landmarks with +2 (as printed)
     41: 2,                                                              // digital game only (Lars, 17 Dec 2026): Boca Raton Mangroves, circle painted by scripts/add-landmark-circle.cjs
     6: 1, 38: 1, 54: 1, 62: 1                                           // 4 landmarks with +1

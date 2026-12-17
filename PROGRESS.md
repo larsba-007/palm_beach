@@ -500,3 +500,10 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Text changed, **for Lars to approve:** "There are 9 Block Bonus Cards among the 32 Block cards. They are shown here by the column they lie in: Block West cards in column 3, Block East cards in column 7 and the others in columns 4–6. Each one shows a red +5 circle when it is flipped."
 - **OPEN, waiting for Lars:** his photo of the printed cards seems to show three other +5 cards than the game's picture file. Claude Code's reading of the photo (labels from the Block card sheet): printed = W1, W8, B3, B4, B5, B14, B17, E1, E6; game = W1, W2, B5, B7, B14, B17, B18, E1, E6. So W2/B7/B18 in the game against W8/B3/B4 on the photo. Nothing changed until Lars points out the right nine.
 - Checked in the browser (dev): the three columns hold 2, 5 and 2 cards. Not looked at on screen: the page itself.
+
+## The nine Block Bonus Cards follow the printed cards (17 Dec 2026, Lars)
+
+- Lars confirmed from the printed cards: **W1, W8 | B3, B4, B5, B14, B17 | E1, E6** (picture no. 2, 58 | 11, 12, 19, 52, 60 | 5, 45). The print files had three circles on the wrong cards (no. 10, 27, 61 instead of 58, 11, 12). `PLAN.md` ("Art") still lists the old nine: Lars's file.
+- Picture: `scripts/move-block-bonus-circles.cjs` (run once) adds the red +5 to the three right cards and paints over the three wrong ones. **There is no art without the circle**, so those three corners are redrawn by hand; on the long white building (B7) a slightly darker patch can be seen close up. **Art wanted from Lars:** the three cards without a circle (MAP_BLOCK_WEST_02, MAP_BLOCK_18, MAP_BLOCK_11 in the print file names), 1024 × 1024 PNG like the others.
+- Data: `PRINTED_BONUS` in `js/rules/data.js`, `bonusIndices` in `js/ui.js`, test, and section 3 of `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md`. Lars approved the Compendium text by sending the list (not said in words: ask if unsure).
+- Checked in the browser (dev): the Compendium page shows 2 + 5 + 2 cards, all with +5. Not checked: the built version.

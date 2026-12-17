@@ -251,7 +251,7 @@ export function setupBoard() {
         return deck;
     };
 
-    const bonusIndices = [2, 5, 10, 19, 27, 45, 52, 60, 61]; // Palm Beach: the 9 Block Bonus Cards with a printed +5 circle (see assets_source/palm_beach_print/map_cards/_sprite_positions.csv)
+    const bonusIndices = [2, 5, 11, 12, 19, 45, 52, 58, 60]; // Palm Beach: the 9 Block Bonus Cards with a printed +5 circle (see assets_source/palm_beach_print/map_cards/_sprite_positions.csv)
     const cols = [];
     let attempts = 0;
     while (attempts < 1000) {

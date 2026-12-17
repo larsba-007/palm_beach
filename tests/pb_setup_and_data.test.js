@@ -21,7 +21,7 @@ await check('Bonus circles: 9 Block Bonus Cards (+5), 9 landmarks (+2), 4 landma
     const plus1 = R.MAP_CARDS.filter(c => c.bonus === 1);
     assert.equal(plus5.length, 9);
     assert.ok(plus5.every(c => c.type === 'BLOCK' && c.isBlockBonus), '+5 cards are all Block cards');
-    assert.deepEqual(plus5.map(c => c.spriteIndex), [2, 5, 10, 19, 27, 45, 52, 60, 61], 'same 9 cards as bonusIndices in js/ui.js');
+    assert.deepEqual(plus5.map(c => c.spriteIndex), [2, 5, 11, 12, 19, 45, 52, 58, 60], 'same 9 cards as bonusIndices in js/ui.js');
     assert.equal(plus2.length, 9);                 // 8 printed + the Boca Raton Mangroves (digital game, 17 Dec 2026)
     const count = (list, deck) => list.filter(c => c.deck === deck).length;
     assert.deepEqual([count(plus2, 'LAGOON'), count(plus2, 'WF_LAGOON'), count(plus2, 'BLOCK'), count(plus2, 'ATLANTIC')], [1, 2, 5, 1]);
