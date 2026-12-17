@@ -178,7 +178,7 @@ export function cheatSheet() {
             ['BLOCK', roll('BLOCK'), reward('BLOCK')]
         ],
         lines: [
-            'Yellow circle on a card: +5, +2 or +1 Au extra, paid when the card is flipped.',
+            'Circle on a card: +5 (red), +2 or +1 (orange) Au extra, paid when the card is flipped.',
             'Failed roll: the card stays face down. Spend a yellow re-roll counter to roll again.',
             `${DIAMOND_TRADE_COST} Diamonds (Mr. Flagler ${getCharacter('FLAGLER').diamondTradeCost}): trade them at once for a Luxury Card.`,
             `Auction after every row: lowest bid ${MIN_BID} Au, raise by at least 1 Au, never bid more than you have. Pass and you are out.`,

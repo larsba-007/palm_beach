@@ -27,7 +27,7 @@ export function palmBeachRules() {
             `BLOCK: no roll. ${CARD_RULES.BLOCK.gold} Au.`
         ], paragraphs: [
             'On a failed roll you get nothing and the card stays face down. Anyone can try it again later.',
-            'A yellow circle on a card shows extra gold, paid when the card is flipped: +5 Au on the 9 Block Bonus Cards, +2 Au or +1 Au on the 13 landmarks.'
+            'A circle on a card shows extra gold, paid when the card is flipped: a red circle with +5 Au on the 9 Block Bonus Cards, an orange circle with +2 Au or +1 Au on the 13 landmarks.'
         ] },
         { heading: 'DIAMONDS', paragraphs: [
             `The moment you have ${DIAMOND_TRADE_COST} Diamonds (Mr. Flagler: ${getCharacter('FLAGLER').diamondTradeCost}), they go back to the Bank and you take a new Luxury Card.`

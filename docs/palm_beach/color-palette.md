@@ -66,6 +66,8 @@ Check these against the original files.
 
 ## Bonus circle colours
 
+**Decided (Lars, 17 Dec 2026), same as the board game: landmark +1/+2 = `#DC7314` (CMYK 0/60/100/12), Block +5 = `#96141E` (CMYK 0/100/89/42), white numbers. See `BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md`. The table below is the earlier comparison.**
+
 White numbers need a dark enough background. Contrast with white text (WCAG; 3.0 is the minimum for large bold text, 4.5 for normal text):
 
 | Colour | RGB | Hex | CMYK (FOGRA39) | Contrast with white |

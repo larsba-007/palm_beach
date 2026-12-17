@@ -78,7 +78,7 @@ export function luxuryCardsInRound(round) {
 // ---- The 64 Map Cards -------------------------------------------------------------------------
 // spriteIndex = position in public/assets/map_cards_front.webp (row * 8 + column, 8 x 8 cards).
 // Column 0 = Lagoon, 1 = Waterfront (Lagoon side), 2-5 = Block, 6 = Waterfront (Atlantic side), 7 = Atlantic.
-// The yellow circles printed on the cards (assets_source/palm_beach_print/map_cards/_sprite_positions.csv):
+// The bonus circles on the cards (orange #DC7314 for landmarks, red #96141E for +5 since 17 Dec 2026; yellow in the first print files) (assets_source/palm_beach_print/map_cards/_sprite_positions.csv):
 const PRINTED_BONUS = {
     2: 5, 5: 5, 10: 5, 19: 5, 27: 5, 45: 5, 52: 5, 60: 5, 61: 5,      // 9 Block Bonus Cards
     15: 2, 16: 2, 21: 2, 34: 2, 44: 2, 49: 2, 51: 2, 59: 2,            // 8 landmarks with +2 (as printed)

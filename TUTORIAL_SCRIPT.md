@@ -40,7 +40,7 @@ In the tables: **You** = the learner (Bright Shell). "Click" is what the learner
 | 1.8 | A 2: missed! You have a yellow re-roll counter. Use it to roll again. | The RE-ROLL button | Click RE-ROLL. You roll 5: the card flips | You 16 Au, 0 re-rolls |
 | 1.9 | Without a re-roll the card stays face down, and anyone can try it later. | The flipped Lagoon card | Click NEXT | |
 | 1.10 | (no bubble) | | Roxana flips a Block card | Roxana 19 Au |
-| 1.11 | Some cards hide a yellow circle with extra gold. Try this one. | A Block card | Click the Block card: it shows +5 | You 24 Au (3 + 5) |
+| 1.11 | Some cards hide a circle with extra gold. Try this one. | A Block card | Click the Block card: it shows +5 | You 24 Au (3 + 5) |
 | 1.12 | Waterfront cards give a Diamond instead of gold. | A Waterfront card | Click NEXT. Roxana flips it | Roxana 1 Diamond |
 | 1.13 | Take the other Waterfront card. | The other Waterfront card | Click the Waterfront card | You 1 Diamond |
 | 1.14 | (no bubble) | | Roxana flips a Block card | Roxana 22 Au |

@@ -54,7 +54,7 @@ await check('Cheat sheet: the Palm Beach reward table, with numbers taken from t
         ['BLOCK', 'No roll', '3 Au']
     ]);
     const text = sheet.lines.join(' ');
-    assert.match(text, /\+5, \+2 or \+1 Au extra/);
+    assert.match(text, /\+5 \(red\), \+2 or \+1 \(orange\) Au extra/);
     assert.match(text, /4 Diamonds \(Mr\. Flagler 3\)/);
     assert.match(text, /lowest bid 1 Au, raise by at least 1 Au, never bid more than you have/);
     assert.match(text, /a tie goes to the Property Card, then to the most gold/);

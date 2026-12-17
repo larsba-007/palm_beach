@@ -484,3 +484,12 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Text (written by Claude Code, **for Lars to approve**): "Between the canal homes of north Boca Raton, squares of mangrove forest still stand along the Intracoastal Waterway. Protected by Florida law, they shelter wading birds and young fish and shield the shore from storm waves." Name "Boca Raton Mangroves" is a working name: no official name was found for the place (east of Sand Pine Park, Newcastle Street).
 - Not changed: `docs/palm_beach/rules-palm-beach.md` still says 8 landmark cards with +2 (the printed game).
 - Checked in the browser (dev): circle on the card, landmark box with the text. Not checked: the built version.
+
+## Bonus circles in the board game's colours (17 Dec 2026, Lars)
+
+- Landmark +1/+2: `#DC7314` (CMYK 0/60/100/12). Block +5: `#96141E` (CMYK 0/100/89/42). White numbers. All 22 circles in `public/assets/map_cards_front.webp` repainted by `scripts/recolor-bonus-circles.cjs` (run once; it refuses a second run).
+- Lars approved the Boca Raton Mangroves text.
+- Texts changed, **for Lars to approve:** tutorial 1.11 "Some cards hide a circle with extra gold. Try this one."; help line "Circle on a card: +5 (red), +2 or +1 (orange) Au extra, paid when the card is flipped."; rules text "A circle on a card shows extra gold, paid when the card is flipped: a red circle with +5 Au on the 9 Block Bonus Cards, an orange circle with +2 Au or +1 Au on the 13 landmarks."
+- **New file for the Boca Raton work:** `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md` (colours, the new landmark, and the steps). Boca Raton itself is not touched from this project.
+- Not changed: `docs/palm_beach/rules-palm-beach.md` still says "yellow circle" and 8 landmark cards with +2.
+- Checked in the browser (dev): the table face up with red and orange circles. Not checked: the built version.

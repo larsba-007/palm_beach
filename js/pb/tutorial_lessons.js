@@ -53,7 +53,7 @@ export const TUTORIAL_LESSONS = Object.freeze([
             { id: '1.8', who: 'YOU', do: { reroll: true }, text: 'A 2: missed! You have a yellow re-roll counter. Use it to roll again.' },
             { id: '1.9', who: 'SAY', point: { card: 0 }, text: 'Without a re-roll the card stays face down, and anyone can try it later.' },
             { id: '1.10', who: 'OPPONENT', do: { card: 3 } },
-            { id: '1.11', who: 'YOU', do: { card: 4 }, text: 'Some cards hide a yellow circle with extra gold. Try this one.' },
+            { id: '1.11', who: 'YOU', do: { card: 4 }, text: 'Some cards hide a circle with extra gold. Try this one.' },
             { id: '1.12', who: 'OPPONENT', do: { card: 1 }, point: { card: 1 }, text: 'Waterfront cards give a Diamond instead of gold.' },
             { id: '1.13', who: 'YOU', do: { card: 7 }, text: 'Take the other Waterfront card.' },
             { id: '1.14', who: 'OPPONENT', do: { card: 5 } },
