@@ -2976,12 +2976,14 @@ input[type=range]::-webkit-slider-runnable-track {
 /* A card the player may choose now. */
 .pb-map-card.pb-clickable {
     cursor: pointer;
-    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    transition: transform 0.15s ease-out;
 }
+/* Pointing at it: the card grows to 120% and lies on top of its neighbours, the row frame, the Auction Map
+   Card and the Luxury Cards. Nothing is drawn on or around the card (no gold frame, no tint, no shadow), so
+   its back stays readable. The same look as Boca Raton: docs/palm_beach/MAP_CARD_BACKS.md, section 6. */
 .pb-map-card.pb-clickable:hover {
-    transform: scale(1.06);
-    z-index: 20;
-    box-shadow: 0 0 0 6px #F3C80D, 0 14px 30px rgba(0, 0, 0, 0.45);
+    transform: scale(1.2);
+    z-index: 30;
 }
 
 /* The gold frame round the row that is being played. */

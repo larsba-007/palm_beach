@@ -556,3 +556,14 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md` has a new **section 8, "The landmark popup and its settings"**: what the player sees, the box, closing and the countdown, the settings panel, the font, the complete code (`js/ui.js`, `index.css`, `index.html`, `js/main.js`, `js/state.js`), and a list of what is different in Boca Raton and what to check there. Two pictures: `landmark_popup_under_the_card.jpg`, `landmark_popup_over_the_card.jpg`.
 - Two small changes so the same code fits Boca's board: the click catcher is now a very large area (was the exact size of the Palm Beach table), and the popup finds the card by the cell's id when the caller does not pass the card. Checked in the browser (dev): popup under and over the card, a click point in two corners of the screen lands on the catcher. `npm run check`: all 24 pass.
 - Boca Raton itself is not touched from this project; the code has only been run in Palm Beach.
+
+## New Map Card backs and the 120 % card under the mouse (17 Dec 2026, Lars's design from Boca Raton)
+
+- Branch `feature/map-card-backs-and-hover` (not merged into main yet).
+- **Backs:** `public/assets/pb_map_cards_back.webp` replaced with the finished picture from the Boca Raton project. Waterfront shows only a diamond; Block shows "+3 Au" and a white "+5?" circle. Same size and order, so no code changed.
+- **Card under the mouse:** grows to 120 %, with no gold frame, no tint and no shadow, on top of its neighbours, the row frame and the Auction Map Card (`.pb-map-card.pb-clickable:hover` in `index.css`). The gold row frame is unchanged.
+- **Texts:** nothing to change. The Palm Beach rules page, REWARDS sheet and tutorial already say 1 Diamond and 3 Au. "+3-8 Au" and "4 Au" are only in inherited Boca code and Boca screens that a Palm Beach player cannot open (the old board in `js/ui.js`, the old tutorial texts, the unused RULEBOOK popup in `index.html`).
+- **Docs:** `docs/palm_beach/MAP_CARD_BACKS.md` (copy from Boca Raton, sections 4 to 7 rewritten for Palm Beach) with `card_backs/map_card_backs_three_versions.jpg`; `docs/ASSETS.md` updated.
+- Checked in the browser (dev, 2-player match): the backs in all columns; the enlarged card in the middle, at all four edges, beside the Luxury Cards and over the Auction Map Card; one Waterfront and one Block card flipped (the turning card shows the new back, 1 Diamond and 3 + 5 Au paid). `npm run check`: all 24 pass.
+- Not checked: the tutorial, rows 7 to 8 in a real round 7 or 8 (the cards there were made clickable by script), a touch screen, the built version, the Steam editions on screen.
+- **Open question for Lars:** `docs/palm_beach/rules-palm-beach.md` line 70 says "the card back shows +4 Au for Boca Raton and a Diamond for Palm Beach". True for the old printed back, no longer for the digital one. Rules files are Lars's to change.
