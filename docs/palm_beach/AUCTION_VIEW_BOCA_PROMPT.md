@@ -36,24 +36,43 @@ For this job you may read and copy from the Palm Beach folder. Do not change any
    `updateAuctionUI`, `setupAuctionVisuals` and `animateAuctionWin` in `js/ui.js`, `js/auction.js`,
    `app.handleAuctionAction` in `js/main.js`) and how the player panels on the left side are drawn.
    The description in `AUCTION_VIEW.md` section 7.1 is from October; tell me if it is no longer true.
-2. Ask me the five questions in `AUCTION_VIEW.md` section 7.3 (words on the buttons, HIDE / SHOW gold,
-   computer players, Boca's auction bonuses and character powers, which editions). Add any question
-   you find yourself.
+2. My decisions are in `AUCTION_VIEW.md` section 7.3. One question is still open: how a computer
+   player's column looks while it bids (7.3, point 3). Ask me that one, and any question you find yourself.
 3. Write a short plan and let me approve it before you change code.
+
+## Where Boca Raton is today (my screenshot of 17 Dec 2026)
+
+Boca Raton already has an auction on the left side, but it is not yet the Palm Beach one. Change this:
+
+| Boca Raton today | Change to (as Palm Beach) |
+|---|---|
+| Bid buttons are **green**, the last button is red and says **FOLD** | Bid buttons **yellow** (`#F3C80D`) with dark text and a soft gold glow, the last button **PASS**, white with a white frame |
+| Four lines of text over the card: "PROPERTY AUCTION", "SPANISH RIVER · 2 PRESTIGE", the highest bid in yellow, "PLAYER 1: RAISE OR FOLD" | **One line**, white: "HIGHEST BID · PLAYER 2", or "NO BID YET · THE LOWEST BID IS 1 Au". Nothing else. |
+| The highest bid is written in the text | The highest bid is on the **card**, in large gold numbers that count up |
+| The large card has no gold frame | Gold frame (3 px) and gold glow |
+| Gold is written "GOLD 36" in a small line | "36 Au" in large gold numbers, centred, with the **HIDE / SHOW** button |
+| The words "raise" and "fold" | "pass" everywhere; no "raise" on screen |
+
+Check also what I cannot see in one picture: the gold outline round the highest bidder's character
+card, the grey card and the word OUT for a player who has passed, and the crossed-out button for a
+raise the bidder cannot afford.
 
 ## What to build
 
-- The auction view on the left side of the table, as in the picture and in `AUCTION_VIEW.md` sections 2
-  to 5: name plate, character card, PRESTIGE, gold, the four buttons, the "HIGHEST BID" line, the large
-  card with the counting number.
+- The auction view on the left side of the table, as in the Palm Beach picture and in `AUCTION_VIEW.md`
+  sections 2 to 5: name plate, character card, PRESTIGE, gold with HIDE / SHOW, the four buttons, the
+  "HIGHEST BID" line, the large card with the counting number.
+- Under each character card only PRESTIGE and gold stay during the auction. The counters (Powers,
+  Re-rolls, Extra Turns) and the won cards disappear, and come back exactly as they were afterwards.
 - Yellow name plate for the bidder whose turn it is, gold outline round the highest bidder's character
   card, grey card and the word OUT for a player who has passed.
 - A raise the bidder cannot afford is dark and crossed out.
-- A computer player's buttons never light up; its bids and passes show the same way as a person's.
-- When the auction is over, the normal player panels come back exactly as they were.
+- A computer player's bids and passes show the same way as a person's.
+- Boca's auction bonuses and character powers work and are shown the way they are today.
 - No dark layer over the screen. The board stays visible during the whole auction.
+- In all three editions: Steam Full, Steam Demo and the Web Party Edition.
 - Everything is placed with absolute pixels on the 3840 × 2160 canvas, as in the rest of the game.
-- Put the view in its own file, as in Palm Beach, so both games keep the same part.
+- Keep the view in its own file, as in Palm Beach, so both games keep the same part.
 
 ## Rules
 

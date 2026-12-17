@@ -163,18 +163,23 @@ of it one box with four buttons: RAISE +1, RAISE +3, RAISE +5 (green) and FOLD (
 | The player panels | Palm Beach's own (`js/pb/panels.js`) | Boca's own panels, with Extra Turns and other counters. The auction view must hide and bring back **Boca's** panel parts. |
 | The game's flow | The rules engine asks a question and waits for the answer (`askBid` returns a promise) | Button clicks call `app.handleAuctionAction`. Keep Boca's flow; connect the new buttons to it. |
 | Tutorial and Gambits | Has its own tutorial | Lessons and Gambits that point at the old auction buttons must point at the new ones. |
-| Words | BID buttons "+1 Au", PASS | Today "RAISE +1" and "FOLD". |
+| Words | BID buttons "+1 Au", PASS | In October "RAISE +1" and "FOLD". To be the Palm Beach words (7.3). |
 
-### 7.3 Lars decides (ask before building)
+### 7.3 Lars's decisions (17 Dec 2026)
 
-1. **Words on the buttons:** "+1 Au, +3 Au, +5 Au, PASS" as in Palm Beach, or keep Boca's "RAISE" and "FOLD"?
-2. **HIDE / SHOW gold:** Palm Beach shows every player's gold with a HIDE button. Should Boca Raton show
-   gold during an auction the way it does today, or get the same button?
-3. **Computer players:** is it clear enough that a computer player bids when its buttons never light up,
-   or should its column say something (for example "THINKING...")?
-4. **Boca's auction bonuses and character powers** (what today is shown in the middle of the screen
-   before or during an auction): where do they go in the new view?
-5. **Which editions:** all three (Steam Full, Steam Demo, Web Party Edition), or the web version first?
+1. **Words on the buttons: as in Palm Beach.** "+1 Au", "+3 Au", "+5 Au" and **PASS**. Not "RAISE" and
+   not "FOLD": both rulebooks say "pass". The same goes for every other text in the auction ("OUT",
+   "HIGHEST BID · NAME", "NO BID YET · THE LOWEST BID IS 1 Au").
+2. **Gold: as in Palm Beach.** The gold line "41 Au" in gold colour with the small HIDE / SHOW button
+   beside it.
+3. **Computer players: not decided yet.** Ask Lars. The choices: (a) dark buttons like every other
+   player who is not on turn, (b) no buttons under a computer player, (c) a word such as "THINKING..."
+   in place of the buttons while it is the computer player's turn.
+4. **Boca's counters, bonuses and character powers: as today.** The counters under the character card
+   (Powers, Re-rolls, Extra Turns) and the won cards disappear during the auction. Under each character
+   card only **PRESTIGE and gold** stay, then the buttons. What Boca shows for auction bonuses and
+   character powers stays the way it works today.
+5. **All three editions:** Steam Full, Steam Demo and the Web Party Edition.
 
 ### 7.4 What to check in Boca Raton
 
