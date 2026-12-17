@@ -36,8 +36,7 @@ For this job you may read and copy from the Palm Beach folder. Do not change any
    `updateAuctionUI`, `setupAuctionVisuals` and `animateAuctionWin` in `js/ui.js`, `js/auction.js`,
    `app.handleAuctionAction` in `js/main.js`) and how the player panels on the left side are drawn.
    The description in `AUCTION_VIEW.md` section 7.1 is from October; tell me if it is no longer true.
-2. My decisions are in `AUCTION_VIEW.md` section 7.3. One question is still open: how a computer
-   player's column looks while it bids (7.3, point 3). Ask me that one, and any question you find yourself.
+2. My decisions are in `AUCTION_VIEW.md` section 7.3. Follow them. Ask me any question you find yourself.
 3. Write a short plan and let me approve it before you change code.
 
 ## Where Boca Raton is today (my screenshot of 17 Dec 2026)
@@ -67,8 +66,11 @@ raise the bidder cannot afford.
 - Yellow name plate for the bidder whose turn it is, gold outline round the highest bidder's character
   card, grey card and the word OUT for a player who has passed.
 - A raise the bidder cannot afford is dark and crossed out.
-- A computer player's bids and passes show the same way as a person's.
-- Boca's auction bonuses and character powers work and are shown the way they are today.
+- **A computer player bids like a real player** (`AUCTION_VIEW.md` 7.3, point 3): its buttons light up,
+  after a short pause the button it chooses is shown as pressed for a moment, then the number counts
+  up and the turn moves on. Nothing on the screen can be clicked while a computer player bids.
+- No power and no re-roll can be used during an auction. The gold some characters collect before an
+  auction is paid before the auction view opens, as today.
 - No dark layer over the screen. The board stays visible during the whole auction.
 - In all three editions: Steam Full, Steam Demo and the Web Party Edition.
 - Everything is placed with absolute pixels on the 3840 × 2160 canvas, as in the rest of the game.

@@ -158,7 +158,7 @@ of it one box with four buttons: RAISE +1, RAISE +3, RAISE +5 (green) and FOLD (
 | Subject | Palm Beach | Boca Raton |
 |---|---|---|
 | What is auctioned | A Luxury Card every round, one Property Card at the end | Only the two Property Cards. The large card always shows a Property Card. |
-| Who bids | Only people at the same screen | People and computer players (not in the Web Party Edition). Under a computer player's card the buttons are always dark; its bids and passes are shown the same way as a person's. |
+| Who bids | Only people at the same screen | People and computer players (not in the Web Party Edition). A computer player's column acts like a person's: lit buttons, the chosen button shown as pressed (7.3). |
 | Players | 1 to 5 (two column widths) | 2 to 4: only the 265 px column is needed. |
 | The player panels | Palm Beach's own (`js/pb/panels.js`) | Boca's own panels, with Extra Turns and other counters. The auction view must hide and bring back **Boca's** panel parts. |
 | The game's flow | The rules engine asks a question and waits for the answer (`askBid` returns a promise) | Button clicks call `app.handleAuctionAction`. Keep Boca's flow; connect the new buttons to it. |
@@ -172,13 +172,22 @@ of it one box with four buttons: RAISE +1, RAISE +3, RAISE +5 (green) and FOLD (
    "HIGHEST BID · NAME", "NO BID YET · THE LOWEST BID IS 1 Au").
 2. **Gold: as in Palm Beach.** The gold line "41 Au" in gold colour with the small HIDE / SHOW button
    beside it.
-3. **Computer players: not decided yet.** Ask Lars. The choices: (a) dark buttons like every other
-   player who is not on turn, (b) no buttons under a computer player, (c) a word such as "THINKING..."
-   in place of the buttons while it is the computer player's turn.
-4. **Boca's counters, bonuses and character powers: as today.** The counters under the character card
-   (Powers, Re-rolls, Extra Turns) and the won cards disappear during the auction. Under each character
-   card only **PRESTIGE and gold** stay, then the buttons. What Boca shows for auction bonuses and
-   character powers stays the way it works today.
+3. **A computer player bids like a real player.** When it is its turn:
+   - its name plate turns yellow and its four buttons light up, exactly as for a person;
+   - after a short thinking pause, the button it chooses is **shown as pressed** and stays so for a
+     moment, so everybody sees what it chose. The turn does not move on at once;
+   - then the same as for a person: the sound, the number on the card counts up (or the card turns grey
+     and the buttons become OUT), the gold outline moves, and the next bidder's buttons light up.
+
+   **Nothing on the screen can be clicked while a computer player bids**: not its buttons, not the other
+   players' buttons, not the board. (The settings button may stay.)
+   If a computer player ever raises by another amount than 1, 3 or 5 Au, there is no button to show:
+   tell Lars before building.
+4. **During the auction: only PRESTIGE and gold under each character card.** The counters (Powers,
+   Re-rolls, Extra Turns) and the won cards disappear, so no power and no re-roll can be used during an
+   auction. When the auction is over, everything comes back as it was. The same as in Palm Beach.
+   The gold some characters collect before an auction (Roxana, Ms. Post, Carina) is a rule, not part of
+   this view: it is paid before the auction view opens, as today.
 5. **All three editions:** Steam Full, Steam Demo and the Web Party Edition.
 
 ### 7.4 What to check in Boca Raton
