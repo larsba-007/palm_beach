@@ -511,3 +511,15 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 ## The Boca Raton instruction file holds the full lists (17 Dec 2026, Lars)
 
 `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md` rewritten so it can be read on its own: the two colours, all 9 Block Bonus Cards and all 13 landmarks (card number, row/column, name, location, full text), how card numbers work, what changed on 17 Dec, and the steps for Boca Raton. New picture beside it: `bonus_and_landmark_cards.jpg` (the 22 cards with their numbers). The lists were taken from the game's own data, not typed by hand.
+
+## GAME PACING: the ANIMATION SPEED setting now changes the Palm Beach table (17 Dec 2026, bug reported by Lars)
+
+- **The fault:** the slider worked and was saved, but the Palm Beach animations had fixed times: the flying gold and Diamonds always took 0.9 s, and the card flip waited almost as long at every setting. So moving the slider changed very little.
+- **Now** (`js/pb/effects.js`) each animation follows Boca Raton's own timings (`window.getDelay` in `js/main.js`, unchanged), INSTANT / VERY FAST / SNAPPY / RELAXED:
+  - card flip: none / 80 / 140 / 250 ms (at INSTANT the card is simply face up, as in Boca)
+  - flying gold, Diamonds and the won card: 50 / 180 / 350 / 700 ms
+  - messages and pauses: 10% / 45% / 70% / 100% of their time; **a message always stays at least 0.45 s** (Claude Code's choice, so it can be seen at INSTANT: tell me if it should be shorter)
+  - the die settling on its number follows DICE SPEED (it was a fixed 0.45 s wait)
+- The source for "how Boca did it" was the Boca code kept in this project's first commit. The Boca Raton folder was not opened.
+- Checked in the browser (dev), a real 2-player match, time from the click on a card to the next player's turn: about 0.2 s at INSTANT, 0.8 s at SNAPPY, 3–4 s at RELAXED. `npm run check`: all 24 pass.
+- Not checked: the auction and the Diamond trade at each setting by eye, the tutorial, the built version. **For Lars to judge:** SNAPPY (the standard) is now faster than before; if it feels too quick, RELAXED is close to the old pace.

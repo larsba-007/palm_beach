@@ -13,11 +13,30 @@ import { luxuryFrontSprite, propertyFrontSprite } from './layout.js';
 
 const BACK_ORDER = ['LAGOON', 'WF_LAGOON', 'BLOCK', 'WF_ATLANTIC', 'ATLANTIC'];
 
-/** Waits; follows the player's speed setting when the game has one. */
-export function wait(ms) {
-    const scaled = (typeof window !== 'undefined' && window.getDelay) ? window.getDelay(ms) : ms;
-    return new Promise(resolve => setTimeout(resolve, Math.max(0, scaled)));
+// ---- Speed (SETTINGS > GAME PACING) -----------------------------------------------------------------
+// The timings are Boca Raton's own (window.getDelay in js/main.js), by kind of animation:
+//   'flip'    a card turning over        0 / 80 / 140 / 250 ms   (1 INSTANT / 2 VERY FAST / 3 SNAPPY / 4 RELAXED)
+//   'flight'  a reward flying            50 / 180 / 350 / 700 ms
+//   'dice'    the die (DICE SPEED)       50 / 150 / 300 / 600 ms
+//   'logic'   everything else            10% / 45% / 70% / 100% of the time given
+/** How long something takes (ms) at the player's speed setting. */
+export function paced(ms, kind = 'logic') {
+    const scaled = (typeof window !== 'undefined' && window.getDelay) ? window.getDelay(ms, kind) : ms;
+    return Math.max(0, scaled);
 }
+
+/** The ANIMATION SPEED setting: 1 INSTANT, 2 VERY FAST, 3 SNAPPY (the standard), 4 RELAXED. */
+function animationSpeed() {
+    return (typeof window !== 'undefined' && window.state?.settings?.animationSpeed) || 3;
+}
+
+/** Waits; follows the player's speed setting when the game has one. */
+export function wait(ms, kind = 'logic') {
+    return new Promise(resolve => setTimeout(resolve, paced(ms, kind)));
+}
+
+// A message must stay long enough to be seen, also at the fastest setting.
+const SHORTEST_MESSAGE_MS = 450;
 
 const zoom = () => state.zoom || 1;
 const play = (sound) => { try { audioMgr.play(sound); } catch { /* sound is never allowed to stop the game */ } };
@@ -45,8 +64,12 @@ export async function rollDice(result) {
     try { audioMgr.stopDiceLoop(); } catch { /* no sound */ }
     const faces = { 1: [0, 0], 2: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [90, 0] };
     const [x, y] = faces[result];
+    // The die settles on its number; this follows DICE SPEED too.
+    const settle = Math.max(120, paced(450, 'dice') * 1.5);
+    cube.style.transitionDuration = `${settle}ms`;
     cube.style.transform = `rotateX(${x + 360}deg) rotateY(${y + 720}deg)`;
-    await wait(450);
+    await new Promise(resolve => setTimeout(resolve, settle));
+    cube.style.transitionDuration = '';
     if (msg) { msg.style.opacity = '1'; msg.innerText = String(result); }
 }
 
@@ -60,6 +83,12 @@ export function hideDice() {
 // ---- Flipping a Map Card ----------------------------------------------------------------------------
 /** Turns a Map Card over on screen (like turning a page), from its back to its front. */
 export async function flipMapCard(el, card) {
+    // INSTANT: no turning at all, the card is simply face up (as in Boca Raton).
+    if (animationSpeed() === 1) {
+        play('flip');
+        if (card.isBlockBonus) play('bonus_card');
+        return;
+    }
     const rect = el.getBoundingClientRect();
     const container = document.createElement('div');
     container.className = 'flip-container';
@@ -87,17 +116,20 @@ export async function flipMapCard(el, card) {
     container.appendChild(flipper);
     document.body.appendChild(container);
 
-    await wait(40);
+    await new Promise(resolve => setTimeout(resolve, 40));
     container.classList.add('flip');
     play('flip');
     if (card.isBlockBonus) play('bonus_card');
-    await wait(850);
+    // The turn itself (the same time as the .flipper style set by applySpeedCSS in js/main.js), then a short look.
+    await wait(900, 'flip');
+    await wait(300, 'flip');
     container.remove();
 }
 
 // ---- Rewards flying to the player ---------------------------------------------------------------------
-function fly(fromEl, toEl, build, ms = 800) {
+function fly(fromEl, toEl, build) {
     if (!fromEl || !toEl) return Promise.resolve();
+    const ms = paced(800, 'flight');
     const from = fromEl.getBoundingClientRect();
     const to = toEl.getBoundingClientRect();
     const flyer = document.createElement('div');
@@ -183,18 +215,20 @@ export async function revealWonCard(card, playerId, { kind = 'LUXURY', hold = 17
     el.style.opacity = '0';
     document.body.appendChild(el);
     play('win');
-    await wait(30);
+    await new Promise(resolve => setTimeout(resolve, 30));
+    // The card pops up (0.5 s at RELAXED), stays in the middle, then flies to the player.
+    el.style.transitionDuration = `${paced(500)}ms, ${paced(300)}ms`;
     el.style.transform = 'scale(1) rotate(0deg)';
     el.style.opacity = '1';
     await wait(hold);
     if (panel) {
         const p = panel.getBoundingClientRect();
-        el.style.transition = 'all 0.7s cubic-bezier(0.5, 0, 0.3, 1)';
+        el.style.transition = `all ${paced(700, 'flight')}ms cubic-bezier(0.5, 0, 0.3, 1)`;
         el.style.left = `${p.left + p.width / 2 - size / 2}px`;
         el.style.top = `${p.top + p.height * 0.8 - size / 2}px`;
         el.style.transform = 'scale(0.12)';
         el.style.opacity = '0.3';
-        await wait(720);
+        await wait(700, 'flight');
     }
     el.remove();
 }
@@ -257,7 +291,7 @@ export async function showToast(text, ms = 1500) {
     el.id = 'pb-toast';
     el.textContent = text;
     wrapper.appendChild(el);
-    await wait(ms);
+    await new Promise(resolve => setTimeout(resolve, Math.max(SHORTEST_MESSAGE_MS, paced(ms))));
     el.remove();
 }
 
