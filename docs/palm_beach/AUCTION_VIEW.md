@@ -181,8 +181,9 @@ of it one box with four buttons: RAISE +1, RAISE +3, RAISE +5 (green) and FOLD (
 
    **Nothing on the screen can be clicked while a computer player bids**: not its buttons, not the other
    players' buttons, not the board. (The settings button may stay.)
-   If a computer player ever raises by another amount than 1, 3 or 5 Au, there is no button to show:
-   tell Lars before building.
+   **A computer player can only choose one of the four buttons**: +1 Au, +3 Au, +5 Au or PASS. Never
+   any other amount. If Boca's computer players can raise by another amount today, change them so they
+   only use these four choices, and tell Lars what was changed.
 4. **During the auction: only PRESTIGE and gold under each character card.** The counters (Powers,
    Re-rolls, Extra Turns) and the won cards disappear, so no power and no re-roll can be used during an
    auction. When the auction is over, everything comes back as it was. The same as in Palm Beach.

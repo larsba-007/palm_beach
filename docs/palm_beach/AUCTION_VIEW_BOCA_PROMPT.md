@@ -69,6 +69,9 @@ raise the bidder cannot afford.
 - **A computer player bids like a real player** (`AUCTION_VIEW.md` 7.3, point 3): its buttons light up,
   after a short pause the button it chooses is shown as pressed for a moment, then the number counts
   up and the turn moves on. Nothing on the screen can be clicked while a computer player bids.
+- **A computer player can only choose one of the four buttons** (+1 Au, +3 Au, +5 Au, PASS), never any
+  other amount. Check how the computer players bid today. If they can raise by another amount, change
+  them to use only these four choices, and tell me what you changed.
 - No power and no re-roll can be used during an auction. The gold some characters collect before an
   auction is paid before the auction view opens, as today.
 - No dark layer over the screen. The board stays visible during the whole auction.
