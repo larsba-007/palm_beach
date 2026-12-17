@@ -189,10 +189,9 @@ export function runSettingsTimingSelfTests() {
             const passAnim = (savedSettings.animationSpeed === 3 || savedSettings.animationSpeed === undefined);
             const passBot = (savedSettings.botTurnSpeed === 3 || savedSettings.botTurnSpeed === undefined);
             const passDice = (savedSettings.diceSpeed === 3 || savedSettings.diceSpeed === undefined);
-            const passLandmarkManual = (savedSettings.landmarkManualClose === false);
-            const passLandmarkDuration = (savedSettings.landmarkDisplayDuration === 2 || savedSettings.landmarkDisplayDuration === undefined);
+            const passLandmarkAuto = (savedSettings.landmarkAutoClose === false || savedSettings.landmarkAutoClose === undefined);
 
-            const passed = passAnim && passBot && passDice && passLandmarkManual && passLandmarkDuration;
+            const passed = passAnim && passBot && passDice && passLandmarkAuto;
             results.push({ test: 'Settings Test A — Default Pacing & Landmark Settings', passed, details: { savedSettings } });
         }
 
@@ -241,17 +240,11 @@ export function runSettingsTimingSelfTests() {
             results.push({ test: 'Settings Test D — Dice Duration Scale (50, 150, 300, 600 ms)', passed, details: { d1, d2, d3, d4 } });
         }
 
-        // Test E — Landmark Display Duration Scale (700, 1400, 3000 ms)
+        // Test E — Landmark countdown follows ANIMATION SPEED (1, 2, 3, 5 s)
         {
-            state.settings.landmarkDisplayDuration = 1;
-            const d1 = window.getLandmarkInfoDuration();
-            state.settings.landmarkDisplayDuration = 2;
-            const d2 = window.getLandmarkInfoDuration();
-            state.settings.landmarkDisplayDuration = 3;
-            const d3 = window.getLandmarkInfoDuration();
-
-            const passed = d1 === 700 && d2 === 1400 && d3 === 3000;
-            results.push({ test: 'Settings Test E — Landmark Duration Scale (700, 1400, 3000 ms)', passed, details: { d1, d2, d3 } });
+            const d = [1, 2, 3, 4].map(v => { state.settings.animationSpeed = v; return window.getLandmarkInfoDuration(); });
+            const passed = d[0] === 1000 && d[1] === 2000 && d[2] === 3000 && d[3] === 5000;
+            results.push({ test: 'Settings Test E — Landmark Countdown Scale (1000, 2000, 3000, 5000 ms)', passed, details: { d } });
         }
 
         // Test F — Animation Speed Events Scale (Flip, Flight, Burst, Auction)
@@ -300,7 +293,7 @@ export function runSettingsTimingSelfTests() {
             results.push({ test: 'Settings Test G — Control Independence & Bot Speed Governors', passed, details: { passBotDelayUpdates, passBotAuctionUpdates, passAnimDoesNotAffectBot, passAnimDoesNotAffectDice, passDiceDoesNotAffectAnim } });
         }
 
-        // Test H.1 — AUTO MODE: Exact duration verification for durations 1 (700ms), 2 (1400ms), 3 (3000ms) and no timer in Manual mode
+        // Test H — The landmark card: stays open by default; with "close automatically" it counts down and closes once
         {
             let tempZone = document.querySelector('.right-sidebar-zone');
             let createdZone = false;
@@ -310,234 +303,53 @@ export function runSettingsTimingSelfTests() {
                 document.body.appendChild(tempZone);
                 createdZone = true;
             }
-
-            const origSetTimeout = window.setTimeout;
-            const capturedDurations = [];
-            let timerCounter = 100;
-
-            window.setTimeout = (fn, ms) => {
-                capturedDurations.push(ms);
-                return ++timerCounter;
-            };
-
             const dummyLandmark = { name: "Test Landmark", bonusType: "PLUS_ONE_AU", location: "Test", description: "Test" };
             const dummyCell = { spriteIndex: 0 };
-
+            const origSetInterval = window.setInterval;
+            let tick = null;
+            window.setInterval = (fn) => { tick = fn; return 99999; };
             try {
-                // Duration 1 -> exactly 700ms
-                state.settings.landmarkManualClose = false;
-                state.settings.landmarkDisplayDuration = 1;
-                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester");
+                // H.1 Default: no countdown, the button says CLOSE, one click closes and calls onComplete once
+                state.settings.landmarkAutoClose = false;
+                let manualDone = 0;
+                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester", () => { manualDone++; });
+                const noTimer = !window.landmarkAutoCloseTimer && tick === null;
+                const plainButton = document.getElementById('btn-dismiss-landmark')?.textContent === 'CLOSE';
                 dismissLandmarkDossier();
-
-                // Duration 2 -> exactly 1400ms
-                state.settings.landmarkDisplayDuration = 2;
-                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester");
                 dismissLandmarkDossier();
+                results.push({ test: 'Settings Test H.1 — Landmark Card Stays Open By Default', passed: noTimer && plainButton && manualDone === 1, details: { noTimer, plainButton, manualDone } });
 
-                // Duration 3 -> exactly 3000ms
-                state.settings.landmarkDisplayDuration = 3;
+                // H.2 Automatic at SNAPPY: "CLOSE (3)", closes after 3 s of ticks, onComplete once
+                state.settings.landmarkAutoClose = true;
+                state.settings.animationSpeed = 3;
+                let autoDone = 0;
+                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester", () => { autoDone++; });
+                const startText = document.getElementById('btn-dismiss-landmark')?.textContent;
+                for (let i = 0; i < 29; i++) tick();
+                const stillOpen = document.getElementById('landmark-dossier-overlay') !== null;
+                const lastText = document.getElementById('btn-dismiss-landmark')?.textContent;
+                tick();
+                const closed = document.getElementById('landmark-dossier-overlay') === null && window.landmarkAutoCloseTimer === null;
+                tick();     // a late tick of the old card does nothing
+                const passed2 = startText === 'CLOSE (3)' && stillOpen && lastText === 'CLOSE (1)' && closed && autoDone === 1;
+                results.push({ test: 'Settings Test H.2 — Landmark Countdown Closes The Card Once', passed: passed2, details: { startText, stillOpen, lastText, closed, autoDone } });
+
+                // H.3 Unticking the box on the card stops the countdown
+                // (the real switch also saves the profile; a test must not save its own trial values)
+                const realSetter = app.setLandmarkAutoClose;
+                app.setLandmarkAutoClose = (on) => { state.settings.landmarkAutoClose = !!on; };
                 showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester");
+                const box = document.getElementById('landmark-auto-check');
+                box.checked = false;
+                box.onchange();
+                app.setLandmarkAutoClose = realSetter;
+                const stopped = window.landmarkAutoCloseTimer === null && document.getElementById('btn-dismiss-landmark')?.textContent === 'CLOSE' && state.settings.landmarkAutoClose === false;
                 dismissLandmarkDossier();
-
-                // Manual mode -> NO timeout scheduled
-                state.settings.landmarkManualClose = true;
-                const countBeforeManual = capturedDurations.length;
-                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester");
-                const manualTimerNull = window.landmarkAutoCloseTimer === null;
-                const noTimeoutScheduled = capturedDurations.length === countBeforeManual;
-                dismissLandmarkDossier();
-
-                const durationsMatch = capturedDurations[0] === 700 && capturedDurations[1] === 1400 && capturedDurations[2] === 3000;
-                const passed = durationsMatch && manualTimerNull && noTimeoutScheduled;
-                results.push({ test: 'Settings Test H.1 — Exact Landmark Auto Durations (700ms, 1400ms, 3000ms) & Manual Mode Invariant', passed, details: { capturedDurations, manualTimerNull, noTimeoutScheduled } });
+                results.push({ test: 'Settings Test H.3 — Unticking Stops The Countdown', passed: stopped, details: { stopped } });
             } finally {
-                window.setTimeout = origSetTimeout;
+                window.setInterval = origSetInterval;
                 if (createdZone && tempZone) tempZone.remove();
             }
-        }
-
-        // Test H.2 — MANUAL MODE: Creates NO auto-close timer
-        {
-            let tempZone = document.querySelector('.right-sidebar-zone');
-            let createdZone = false;
-            if (!tempZone) {
-                tempZone = document.createElement('div');
-                tempZone.className = 'right-sidebar-zone';
-                document.body.appendChild(tempZone);
-                createdZone = true;
-            }
-
-            state.settings.landmarkManualClose = true;
-            const dummyLandmark = { name: "Test Landmark", bonusType: "PLUS_ONE_AU", location: "Test", description: "Test" };
-            const dummyCell = { spriteIndex: 0 };
-
-            showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester");
-            const noTimerCreated = window.landmarkAutoCloseTimer === null;
-            dismissLandmarkDossier();
-
-            const passed = noTimerCreated;
-            results.push({ test: 'Settings Test H.2 — Landmark Manual Mode Creates NO Timer', passed, details: { noTimerCreated } });
-
-            if (createdZone && tempZone) tempZone.remove();
-        }
-
-        // Test H.3 — SECOND LANDMARK SAFETY: clearTimeout(timerA), single active timer, and stale callback A rejection
-        {
-            let tempZone = document.querySelector('.right-sidebar-zone');
-            let createdZone = false;
-            if (!tempZone) {
-                tempZone = document.createElement('div');
-                tempZone.className = 'right-sidebar-zone';
-                document.body.appendChild(tempZone);
-                createdZone = true;
-            }
-
-            state.settings.landmarkManualClose = false;
-            state.settings.landmarkDisplayDuration = 2;
-            const dummyLandmarkA = { name: "Landmark A", bonusType: "PLUS_ONE_AU", location: "Loc A", description: "Desc A" };
-            const dummyLandmarkB = { name: "Landmark B", bonusType: "PLUS_TWO_AU", location: "Loc B", description: "Desc B" };
-            const dummyCell = { spriteIndex: 0 };
-
-            let timerCounter = 500;
-            const capturedTimeouts = [];
-            const clearedTimerIds = [];
-
-            const origSetTimeout = window.setTimeout;
-            const origClearTimeout = window.clearTimeout;
-
-            window.setTimeout = (fn, ms) => {
-                const id = ++timerCounter;
-                capturedTimeouts.push({ id, fn, ms });
-                return id;
-            };
-            window.clearTimeout = (id) => {
-                clearedTimerIds.push(id);
-            };
-
-            let completionCountA = 0;
-            let completionCountB = 0;
-            const onCompleteA = () => { completionCountA++; };
-            const onCompleteB = () => { completionCountB++; };
-
-            try {
-                // 1. Open Landmark A
-                showLandmarkDossier(dummyLandmarkA, dummyCell, false, "Tester A", onCompleteA);
-                const timerA = window.landmarkAutoCloseTimer;
-                const callbackA = capturedTimeouts[0]?.fn;
-
-                // 2. Open Landmark B before timerA expires
-                showLandmarkDossier(dummyLandmarkB, dummyCell, false, "Tester B", onCompleteB);
-                const timerB = window.landmarkAutoCloseTimer;
-                const timerACleared = clearedTimerIds.includes(timerA);
-                const exactlyOneTimer = timerB !== null && timerB !== timerA;
-
-                // 3. Manually invoke captured stale callback A
-                if (callbackA) {
-                    callbackA();
-                }
-
-                // Landmark B must remain open, timer B remains authoritative, and onCompletes are not prematurely fired
-                const overlayBRemains = document.getElementById('landmark-dossier-overlay') !== null;
-                const timerBAuthoritative = window.landmarkAutoCloseTimer === timerB;
-                const onCompleteANotCalled = completionCountA === 0;
-                const onCompleteBNotCalled = completionCountB === 0;
-
-                // 4. Finally dismiss Landmark B
-                dismissLandmarkDossier();
-                const overlayGoneAfterDismiss = document.getElementById('landmark-dossier-overlay') === null;
-                const onCompleteBCalledOnce = completionCountB === 1;
-
-                const passed = timerACleared && exactlyOneTimer && overlayBRemains &&
-                    timerBAuthoritative && onCompleteANotCalled && onCompleteBNotCalled &&
-                    overlayGoneAfterDismiss && onCompleteBCalledOnce;
-
-                results.push({
-                    test: 'Settings Test H.3 — Second Landmark Safety: clearTimeout(timerA), Single Timer, and Stale Callback Guard',
-                    passed,
-                    details: { timerA, timerB, timerACleared, overlayBRemains, timerBAuthoritative, completionCountA, completionCountB }
-                });
-            } finally {
-                window.setTimeout = origSetTimeout;
-                window.clearTimeout = origClearTimeout;
-                if (createdZone && tempZone) tempZone.remove();
-            }
-        }
-
-        // Test H.4 — EARLY MANUAL DISMISS: Timer cancelled, overlay removed, onComplete called once
-        {
-            let tempZone = document.querySelector('.right-sidebar-zone');
-            let createdZone = false;
-            if (!tempZone) {
-                tempZone = document.createElement('div');
-                tempZone.className = 'right-sidebar-zone';
-                document.body.appendChild(tempZone);
-                createdZone = true;
-            }
-
-            state.settings.landmarkManualClose = false;
-            let completionCount = 0;
-            const onCompleteSpy = () => { completionCount++; };
-            const dummyLandmark = { name: "Test Landmark", bonusType: "PLUS_ONE_AU", location: "Test", description: "Test" };
-            const dummyCell = { spriteIndex: 0 };
-
-            showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester", onCompleteSpy);
-            dismissLandmarkDossier();
-            // Call dismiss a second time to ensure onComplete is strictly single-use
-            dismissLandmarkDossier();
-
-            const overlayGone = document.getElementById('landmark-dossier-overlay') === null;
-            const catcherGone = document.getElementById('landmark-click-catcher') === null;
-            const timerNull = window.landmarkAutoCloseTimer === null;
-            const onCompleteSingle = completionCount === 1;
-
-            const passed = overlayGone && catcherGone && timerNull && onCompleteSingle;
-            results.push({ test: 'Settings Test H.4 — Early Manual Dismiss Clean State & Single onComplete', passed, details: { overlayGone, catcherGone, timerNull, completionCount } });
-
-            if (createdZone && tempZone) tempZone.remove();
-        }
-
-        // Test H.5 — AUTO DISMISS: Timer callback closes overlay & executes onComplete once
-        {
-            let tempZone = document.querySelector('.right-sidebar-zone');
-            let createdZone = false;
-            if (!tempZone) {
-                tempZone = document.createElement('div');
-                tempZone.className = 'right-sidebar-zone';
-                document.body.appendChild(tempZone);
-                createdZone = true;
-            }
-
-            state.settings.landmarkManualClose = false;
-            let autoCompletionCount = 0;
-            const onCompleteSpy = () => { autoCompletionCount++; };
-            const dummyLandmark = { name: "Test Landmark", bonusType: "PLUS_ONE_AU", location: "Test", description: "Test" };
-            const dummyCell = { spriteIndex: 0 };
-
-            // Mock setTimeout to capture callback
-            const origSetTimeout = window.setTimeout;
-            let capturedCallback = null;
-            window.setTimeout = (fn, ms) => {
-                capturedCallback = fn;
-                return 99999;
-            };
-
-            try {
-                showLandmarkDossier(dummyLandmark, dummyCell, false, "Tester", onCompleteSpy);
-                // Execute auto-close callback
-                if (capturedCallback) capturedCallback();
-            } finally {
-                window.setTimeout = origSetTimeout;
-            }
-
-            const autoOverlayGone = document.getElementById('landmark-dossier-overlay') === null;
-            const autoTimerNull = window.landmarkAutoCloseTimer === null;
-            const autoCompleteSingle = autoCompletionCount === 1;
-
-            const passed = autoOverlayGone && autoTimerNull && autoCompleteSingle;
-            results.push({ test: 'Settings Test H.5 — Auto Dismiss Execution & Clean State', passed, details: { autoOverlayGone, autoTimerNull, autoCompletionCount } });
-
-            if (createdZone && tempZone) tempZone.remove();
         }
     } finally {
         // Restore settings
@@ -1297,11 +1109,14 @@ window.getDiceDuration = function() {
     return 600;
 };
 
+// How long the landmark card counts down when "close automatically" is ticked. Follows ANIMATION SPEED:
+// 1 INSTANT 1 s, 2 VERY FAST 2 s, 3 SNAPPY 3 s, 4 RELAXED 5 s.
 export function getLandmarkInfoDuration() {
-    const durationSetting = window.state?.settings?.landmarkDisplayDuration || 2;
-    if (durationSetting === 1) return 700;
-    if (durationSetting === 3) return 3000;
-    return 1400;
+    const speed = window.state?.settings?.animationSpeed || 3;
+    if (speed === 1) return 1000;
+    if (speed === 2) return 2000;
+    if (speed === 4) return 5000;
+    return 3000;
 }
 window.getLandmarkInfoDuration = getLandmarkInfoDuration;
 
@@ -2327,45 +2142,15 @@ const app = {
         saveProfile();
     },
 
-    setLandmarkManualClose: (checked) => {
-        state.settings.landmarkManualClose = !!checked;
-        app.updateLandmarkSettingsUI();
-        saveProfile();
-    },
-
-    setLandmarkDisplayDuration: (val) => {
-        state.settings.landmarkDisplayDuration = parseInt(val, 10);
+    setLandmarkAutoClose: (checked) => {
+        state.settings.landmarkAutoClose = !!checked;
         app.updateLandmarkSettingsUI();
         saveProfile();
     },
 
     updateLandmarkSettingsUI: () => {
-        const manualCheck = document.getElementById('setting-landmark-manual-close');
-        if (manualCheck) manualCheck.checked = !!state.settings.landmarkManualClose;
-
-        const isManual = !!state.settings.landmarkManualClose;
-        const durationContainer = document.getElementById('setting-landmark-duration-container');
-        if (durationContainer) {
-            if (isManual) {
-                durationContainer.classList.add('opacity-40', 'pointer-events-none', 'grayscale');
-            } else {
-                durationContainer.classList.remove('opacity-40', 'pointer-events-none', 'grayscale');
-            }
-        }
-
-        const duration = state.settings.landmarkDisplayDuration || 2;
-        [1, 2, 3].forEach(d => {
-            const btn = document.getElementById(`landmark-duration-btn-${d}`);
-            if (btn) {
-                if (d === duration) {
-                    btn.classList.add('bg-[#F3C80D]', 'text-[#26385C]', 'font-black');
-                    btn.classList.remove('bg-white/10', 'text-white', 'font-normal');
-                } else {
-                    btn.classList.remove('bg-[#F3C80D]', 'text-[#26385C]', 'font-black');
-                    btn.classList.add('bg-white/10', 'text-white', 'font-normal');
-                }
-            }
-        });
+        const autoCheck = document.getElementById('setting-landmark-auto-close');
+        if (autoCheck) autoCheck.checked = !!state.settings.landmarkAutoClose;
     },
 
     // Legacy fallback

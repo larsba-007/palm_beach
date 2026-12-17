@@ -523,3 +523,15 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - The source for "how Boca did it" was the Boca code kept in this project's first commit. The Boca Raton folder was not opened.
 - Checked in the browser (dev), a real 2-player match, time from the click on a card to the next player's turn: about 0.2 s at INSTANT, 0.8 s at SNAPPY, 3–4 s at RELAXED. `npm run check`: all 24 pass.
 - Not checked: the auction and the Diamond trade at each setting by eye, the tutorial, the built version. **For Lars to judge:** SNAPPY (the standard) is now faster than before; if it feels too quick, RELAXED is close to the old pace.
+
+## Landmark card: stays open, tick box "CLOSE AUTOMATICALLY", countdown (17 Dec 2026, Lars's decision)
+
+- **Default:** the landmark card stays open until a player closes it (CLOSE, or a click anywhere). The old 12-second limit in `js/pb/effects.js` is gone.
+- **On the card:** a tick box "CLOSE AUTOMATICALLY" above the CLOSE button. Ticked: the button counts down, "CLOSE (3)", and the card closes. The choice is saved for later matches. CLOSE still closes at once.
+- **To read one card anyway:** untick the box before it closes (the count stops), or hold the mouse over the card (the count stops while it is there; on a touch screen, while a finger is held on the card). Or switch it off in SETTINGS.
+- **The time follows ANIMATION SPEED:** INSTANT 1 s, VERY FAST 2 s, SNAPPY 3 s, RELAXED 5 s (Claude Code's numbers: Lars asked for a time per setting; tell me if they should change).
+- **Settings popup:** "Close Landmark Card Automatically" (off as standard) replaces "Close Landmark Card Manually". The Short / Medium / Long buttons (0.7 / 1.4 / 3 s) are removed.
+- Saved under a new name (`landmarkAutoClose`), so everyone gets the new standard, also players who have played before.
+- Code: `showLandmarkDossier` in `js/ui.js`, `getLandmarkInfoDuration` and the settings in `js/main.js`, `js/state.js`, `index.html`. The built-in console self-test (`runSettingsTimingSelfTests()`) follows the new card: 10 of 10 pass.
+- Checked in the browser (dev), with the card opened by script in a 2-player match: stays open; tick gives "CLOSE (3)"; untick stops it; the mouse over the card stops the count; closes 3 s after the mouse leaves; 1 s at INSTANT; the switch in SETTINGS follows the tick box. `npm run check`: all 24 pass.
+- Not checked: a landmark flipped by hand in a real match, the tutorial (a landmark there now waits for a click), a real touch screen, the built version.

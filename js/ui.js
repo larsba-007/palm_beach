@@ -4261,15 +4261,18 @@ export function runTutorialStep() {
     updateG2StepPopup(title, subtitle, msg, false);
 }
 
+// The landmark card (the story of a landmark, beside the board).
+// It stays open until a player closes it (CLOSE, or a click anywhere). A tick box on the card,
+// "CLOSE AUTOMATICALLY" (the same switch is in SETTINGS), makes it close by itself: the CLOSE button then
+// counts down, "CLOSE (3)". The time follows ANIMATION SPEED (getLandmarkInfoDuration in js/main.js).
+// The count stops while the mouse is over the card or a finger is held on it, so there is time to read
+// or to untick the box.
 export function showLandmarkDossier(landmark, cellData, isBot = false, playerName = "", onComplete = null) {
     // 1. Invalidate previous instance and cancel any previous Landmark timer
     window.landmarkInstanceToken = (window.landmarkInstanceToken || 0) + 1;
     const currentToken = window.landmarkInstanceToken;
 
-    if (window.landmarkAutoCloseTimer) {
-        clearTimeout(window.landmarkAutoCloseTimer);
-        window.landmarkAutoCloseTimer = null;
-    }
+    stopLandmarkCountdown();
     const existingOverlay = document.getElementById('landmark-dossier-overlay');
     if (existingOverlay) existingOverlay.remove();
     const existingCatcher = document.getElementById('landmark-click-catcher');
@@ -4285,7 +4288,13 @@ export function showLandmarkDossier(landmark, cellData, isBot = false, playerNam
         ? `<div class="v2-text-header text-[40px] text-white text-center mb-4 leading-tight">${playerName} discovered a Landmark!</div>`
         : ``;
 
-    const btnHTML = `<button id="btn-dismiss-landmark" class="btn-v2-glossy w-[300px] h-[90px] mt-auto mb-[20px] text-white v2-text-secondary text-[36px] pointer-events-auto" onclick="app.dismissLandmarkDossier()">CLOSE</button>`;
+    const autoOn = !!state.settings?.landmarkAutoClose;
+    const btnHTML = `
+            <label id="landmark-auto-row" class="mt-auto mb-[24px] flex items-center justify-center gap-[18px] w-full cursor-pointer pointer-events-auto select-none">
+                <input type="checkbox" id="landmark-auto-check" ${autoOn ? 'checked' : ''} style="width:46px;height:46px;accent-color:#F3C80D;cursor:pointer;flex-shrink:0;">
+                <span class="font-overpass font-black text-[26px] text-white uppercase leading-none whitespace-nowrap">Close automatically</span>
+            </label>
+            <button id="btn-dismiss-landmark" class="btn-v2-glossy w-[300px] h-[90px] mb-[20px] text-white v2-text-secondary text-[36px] pointer-events-auto" onclick="app.dismissLandmarkDossier()">CLOSE</button>`;
 
     const spriteRow = Math.floor(cellData.spriteIndex / 8);
     const spriteCol = cellData.spriteIndex % 8;
@@ -4297,7 +4306,7 @@ export function showLandmarkDossier(landmark, cellData, isBot = false, playerNam
     overlay.className = 'absolute top-[160px] left-0 w-[430px] z-[600] flex flex-col pointer-events-none';
 
     overlay.innerHTML = `
-        <div class="bg-[#26385C]/50 backdrop-blur-md rounded-xl border border-white/20 flex flex-col items-center w-[430px] h-[1625px] p-[15px] pointer-events-auto shadow-2xl animate-pop-in">
+        <div id="landmark-dossier-card" class="bg-[#26385C]/50 backdrop-blur-md rounded-xl border border-white/20 flex flex-col items-center w-[430px] h-[1625px] p-[15px] pointer-events-auto shadow-2xl animate-pop-in">
             ${isBot ? headerHTML : ''}
             <div class="w-[400px] h-[400px] shrink-0 mb-6 rounded shadow-xl border-4 border-slate-700 bg-white" style="background-image: url('${CARD_SPRITE_URL}'); background-size: 3200px 3200px; background-position: -${bgPosX}px -${bgPosY}px; background-repeat: no-repeat;"></div>
             <div class="v2-text-header text-[#F3C80D] text-[40px] text-center mb-2 leading-tight">${landmark.bonusType === "PLUS_ONE_AU" ? "+1 Au BONUS!" : landmark.bonusType === "PLUS_TWO_AU" ? "+2 Au BONUS!" : "EXTRA TURN"}</div>
@@ -4319,15 +4328,52 @@ export function showLandmarkDossier(landmark, cellData, isBot = false, playerNam
 
     window.landmarkOnComplete = onComplete;
 
-    // 2. Set auto-close timer if manual close is disabled
-    if (!state.settings?.landmarkManualClose) {
-        const autoCloseMs = window.getLandmarkInfoDuration ? window.getLandmarkInfoDuration() : 2000;
-        window.landmarkAutoCloseTimer = setTimeout(() => {
-            if (window.landmarkInstanceToken === currentToken) {
-                window.landmarkAutoCloseTimer = null;
-                dismissLandmarkDossier(currentToken);
-            }
-        }, autoCloseMs);
+    // 2. The countdown: only when "close automatically" is ticked
+    const closeBtn = overlay.querySelector('#btn-dismiss-landmark');
+    const check = overlay.querySelector('#landmark-auto-check');
+    const card = overlay.querySelector('#landmark-dossier-card');
+    let paused = false;
+
+    const startCountdown = () => {
+        stopLandmarkCountdown();
+        let remaining = window.getLandmarkInfoDuration ? window.getLandmarkInfoDuration() : 3000;
+        const show = () => { if (closeBtn) closeBtn.textContent = `CLOSE (${Math.max(1, Math.ceil(remaining / 1000))})`; };
+        show();
+        window.landmarkAutoCloseTimer = setInterval(() => {
+            if (window.landmarkInstanceToken !== currentToken) return;      // an older card: its count is over
+            if (paused) return;
+            remaining -= LANDMARK_TICK_MS;
+            if (remaining <= 0) dismissLandmarkDossier(currentToken);
+            else show();
+        }, LANDMARK_TICK_MS);
+    };
+
+    if (check) {
+        check.onchange = () => {
+            const on = !!check.checked;
+            if (window.app?.setLandmarkAutoClose) window.app.setLandmarkAutoClose(on);     // saved, and shown in SETTINGS
+            else state.settings.landmarkAutoClose = on;
+            if (on) startCountdown();
+            else { stopLandmarkCountdown(); if (closeBtn) closeBtn.textContent = 'CLOSE'; }
+        };
+    }
+    if (card) {
+        card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') paused = true; });
+        card.addEventListener('pointerleave', () => { paused = false; });
+        card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') paused = true; });
+        card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') paused = false; });
+        card.addEventListener('pointercancel', () => { paused = false; });
+    }
+
+    if (autoOn) startCountdown();
+}
+
+const LANDMARK_TICK_MS = 100;
+
+function stopLandmarkCountdown() {
+    if (window.landmarkAutoCloseTimer) {
+        clearInterval(window.landmarkAutoCloseTimer);
+        window.landmarkAutoCloseTimer = null;
     }
 }
 
@@ -4337,11 +4383,8 @@ export function dismissLandmarkDossier(token = null) {
     }
     window.landmarkInstanceToken = (window.landmarkInstanceToken || 0) + 1;
 
-    // Cancel pending auto-close timer
-    if (window.landmarkAutoCloseTimer) {
-        clearTimeout(window.landmarkAutoCloseTimer);
-        window.landmarkAutoCloseTimer = null;
-    }
+    // Cancel a running countdown
+    stopLandmarkCountdown();
 
     const overlay = document.getElementById('landmark-dossier-overlay');
     if (overlay) overlay.remove();

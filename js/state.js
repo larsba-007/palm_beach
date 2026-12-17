@@ -45,8 +45,7 @@ export const state = {
         animationSpeed: 3,
         botTurnSpeed: 3,
         diceSpeed: 3,
-        landmarkManualClose: false,
-        landmarkDisplayDuration: 2,
+        landmarkAutoClose: false,       // the landmark card stays open until a player closes it
         localName: 'LOCAL',
         hasSetLocalName: false
     },
@@ -92,8 +91,7 @@ export const saveProfile = async () => {
             animationSpeed: state.settings.animationSpeed ?? 3,
             botTurnSpeed: state.settings.botTurnSpeed ?? 3,
             diceSpeed: state.settings.diceSpeed ?? 3,
-            landmarkManualClose: !!state.settings.landmarkManualClose,
-            landmarkDisplayDuration: state.settings.landmarkDisplayDuration ?? 2,
+            landmarkAutoClose: !!state.settings.landmarkAutoClose,
             gameSpeed: state.settings.animationSpeed ?? 3, // Legacy backward compatibility
             localName: state.settings.localName || 'LOCAL',
             hasSetLocalName: !!state.settings.hasSetLocalName
@@ -181,8 +179,9 @@ export const loadProfile = async () => {
                 state.settings.diceSpeed = 3;
             }
 
-            state.settings.landmarkManualClose = !!data.settings.landmarkManualClose;
-            state.settings.landmarkDisplayDuration = data.settings.landmarkDisplayDuration ?? 2;
+            // A new name on purpose (17 Dec 2026): the old "landmarkManualClose" was off for everyone, which
+            // meant "closes by itself". Now the card stays open unless the player ticks "close automatically".
+            state.settings.landmarkAutoClose = !!data.settings.landmarkAutoClose;
 
             state.settings.localName = data.settings.localName || 'LOCAL';
             state.settings.hasSetLocalName = !!data.settings.hasSetLocalName;

@@ -175,7 +175,10 @@ export function landmarkOf(card) {
     return landmarkData.find(l => l.row === row && l.col === col) || null;
 }
 
-/** Shows the landmark's story beside the board (the pop-up inherited from Boca). Ends when it closes. */
+/**
+ * Shows the landmark's story beside the board (the pop-up inherited from Boca). Ends when it closes:
+ * a player closes it, or it closes by itself if "close automatically" is ticked (see showLandmarkDossier in js/ui.js).
+ */
 export function showLandmark(card) {
     const landmark = landmarkOf(card);
     if (!landmark) return Promise.resolve();
@@ -183,7 +186,6 @@ export function showLandmark(card) {
         let done = false;
         const finish = () => { if (!done) { done = true; resolve(); } };
         showLandmarkDossier(landmark, { spriteIndex: card.spriteIndex }, false, '', finish);
-        setTimeout(finish, 12000);      // never let a pop-up hold the game for ever
     });
 }
 
