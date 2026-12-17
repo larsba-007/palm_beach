@@ -42,6 +42,26 @@ await check('17 Luxury Cards: 5 x 3 points, 7 x 2 points, 5 x 1 point; tiger 2 r
     assert.equal(new Set(R.LUXURY_CARDS.map(c => c.id)).size, 17);
 });
 
+await check('Block cards lie in map order: Block West next to the lagoon side, Block East next to the Atlantic side, in every game', () => {
+    assert.deepEqual(['WEST', 'MIDDLE', 'EAST'].map(side => R.MAP_CARDS.filter(c => c.side === side).length), [8, 18, 6]);
+    assert.ok(R.MAP_CARDS.filter(c => c.deck !== 'BLOCK').every(c => c.side === null));
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map(p => R.blockSideAt(1, p)), [null, null, 'WEST', 'MIDDLE', 'MIDDLE', 'MIDDLE', 'EAST', null, null]);
+    assert.deepEqual([0, 1, 2, 3, 4].map(p => R.blockSideAt(7, p)), [null, null, 'WEST', null, null]);
+    const seen = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+        const { game } = newGame(['ROXANA', 'FLAGLER'], { seed });
+        for (const row of game.rows) {
+            const kinds = row.map(c => (c.deck === 'BLOCK' ? `BLOCK_${c.side}` : c.deck));
+            assert.deepEqual(kinds, row.length === 9
+                ? ['LAGOON', 'WF_LAGOON', 'BLOCK_WEST', 'BLOCK_MIDDLE', 'BLOCK_MIDDLE', 'BLOCK_MIDDLE', 'BLOCK_EAST', 'WF_ATLANTIC', 'ATLANTIC']
+                : ['LAGOON', 'WF_LAGOON', 'BLOCK_WEST', 'WF_ATLANTIC', 'ATLANTIC'], `seed ${seed}`);
+        }
+        assert.equal(new Set(game.rows.flat().map(c => c.id)).size, 64, 'every Map Card is used once');
+        seen.add(game.rows[0][2].id);
+    }
+    assert.ok(seen.size > 3, 'which Block West lies in a row still changes from game to game');
+});
+
 await check('3 Property Cards: Mar-a-Lago 4, Gulf Stream Golf Course 3, Spanish River Park 5 (digital version, Lars 15 Dec 2026; printed rulebook: 2); 3 Auction Map Cards', () => {
     assert.deepEqual(R.PROPERTY_CARDS.map(p => [p.name, p.points]), [['Mar-a-Lago', 4], ['Gulf Stream Golf Course', 3], ['Spanish River Park', 5]]);
     assert.deepEqual(R.AUCTION_MAP_CARDS.map(c => c.propertyId).sort(), ['GULF_STREAM', 'MAR_A_LAGO', 'SPANISH_RIVER']);

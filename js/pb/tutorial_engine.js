@@ -42,7 +42,7 @@ export function createLessonGame(lesson) {
             const here = row[position];
             if (here.bonus === bonus) return;
             const fixed = (card) => card.row === Number(round) && card.position < position;
-            const other = game.rows.flat().find(c => c.deck === here.deck && c.bonus === bonus && !fixed(c) && c !== here);
+            const other = game.rows.flat().find(c => c.deck === here.deck && c.side === here.side && c.bonus === bonus && !fixed(c) && c !== here);
             if (!other) throw new Error(`Lesson ${lesson.id}: no ${here.deck} card with +${bonus} is left for row ${round}.`);
             swapPlaces(game, here, other);
         });

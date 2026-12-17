@@ -464,3 +464,13 @@ The numbers are fixed: if one is taken, the command stops with a message instead
 - **New banner:** Lars's photo A6701567.JPG (the box standing behind the Palm Beach board), cut to 2560 x 1100 and saved as `public/assets/board_game_support_us.webp` (155 KB). The banner in the popup is a little taller than before (2560:1100 instead of 2560:900). The old banner is in `_to_delete/old_art/`.
 - The THE BOARD GAME button in the party menu opens the same popup as before.
 - Checked in the browser (dev): PLAY AGAIN -> popup -> CLOSE -> new match; PARTY MENU -> popup -> X -> party menu; no "Liked it?" line. Not checked: the built version, a small or phone-sized window, the tutorial's own end screen (it has no such buttons).
+
+## Map cards lie in map order: Block West and Block East have their own places (17 Dec 2026, bug reported by Lars)
+
+**The fault:** all 32 Block cards were shuffled as one pile, so a Block West picture (lagoon shore) could lie anywhere among the five Block places and the face-up map looked scrambled. It had been dealt that way since step 1.1; no recent update changed it (Claude Code checked the history of `js/rules/setup.js`).
+
+**Now, every row from left to right:** Lagoon, Waterfront (Lagoon side), **Block West**, Block, Block, Block, **Block East**, Waterfront (Atlantic side), Atlantic. Rows 7 and 8: Lagoon, Waterfront, **Block West**, Waterfront, Atlantic. The counts fit exactly: 8 Block West (6 rows + rows 7 and 8), 18 Block, 6 Block East. Each kind is shuffled on its own, so which card lies in which row still changes every game. All three count as "Block" for rewards and for Eric's power.
+
+- Code: `BLOCK_SIDES`, `blockSideAt()` and `side` on each Map Card in `js/rules/data.js`; three Block piles in `js/rules/setup.js`. New test in `tests/pb_setup_and_data.test.js` (40 games, every row in map order).
+- **Claude Code's reading, for Lars to confirm:** rows 7 and 8 get a Block West (the counts point to it). The card backs on screen still all say BLOCK. `docs/palm_beach/rules-palm-beach.md` says only "sort by the type on their backs" and does not mention Block West / East: Lars may want to add it.
+- Checked in the browser (dev): a whole table face up after JUMP TO ROUND 8 reads as one map. Not checked: the built version.

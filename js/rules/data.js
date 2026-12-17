@@ -51,6 +51,21 @@ export const ROW_LAYOUT_SHORT = Object.freeze([
 ]);
 export const SHORT_ROWS = Object.freeze([7, 8]);
 
+// The 32 Block cards are three kinds of picture (Lars, 17 Dec 2026): 8 Block West (the lagoon shore), 18 Block
+// and 6 Block East (the Atlantic side). Each kind has its own place in a row, so the face-up row reads like the map:
+//   Lagoon, Waterfront, BLOCK WEST, Block, Block, Block, BLOCK EAST, Waterfront, Atlantic
+// Rows 7 and 8 have one Block place: a Block West (8 West = 6 rows + these two; 6 East and 18 Block fill rows 1-6 exactly).
+// All three still count as "Block" for rewards and powers.
+export const BLOCK_SIDES = Object.freeze({ WEST: 'WEST', MIDDLE: 'MIDDLE', EAST: 'EAST' });
+const BLOCK_WEST_SPRITES = [2, 10, 18, 26, 34, 42, 50, 58];      // from assets_source/palm_beach_print/map_cards/_sprite_positions.csv
+const BLOCK_EAST_SPRITES = [5, 13, 21, 29, 37, 45];
+/** Which kind of Block lies at this place of a row (null for the other card types). */
+export function blockSideAt(round, position) {
+    if (rowLayout(round)[position] !== DECKS.BLOCK) return null;
+    if (SHORT_ROWS.includes(round)) return BLOCK_SIDES.WEST;
+    return position === 2 ? BLOCK_SIDES.WEST : position === 6 ? BLOCK_SIDES.EAST : BLOCK_SIDES.MIDDLE;
+}
+
 export function rowLayout(round) {
     return SHORT_ROWS.includes(round) ? ROW_LAYOUT_SHORT : ROW_LAYOUT_LONG;
 }
@@ -79,6 +94,8 @@ export const MAP_CARDS = Object.freeze(Array.from({ length: 64 }, (_, spriteInde
         spriteIndex,
         deck,
         type: DECK_TO_TYPE[deck],
+        // Block cards only: WEST, MIDDLE or EAST (which place of the row the picture belongs to)
+        side: deck !== DECKS.BLOCK ? null : BLOCK_WEST_SPRITES.includes(spriteIndex) ? BLOCK_SIDES.WEST : BLOCK_EAST_SPRITES.includes(spriteIndex) ? BLOCK_SIDES.EAST : BLOCK_SIDES.MIDDLE,
         bonus,                              // extra gold in the yellow circle: 0, 1, 2 or 5
         isBlockBonus: bonus === 5           // the 9 "Block Bonus Cards" (Eric's power)
     });

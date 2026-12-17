@@ -3,7 +3,7 @@
 
 import {
     ROUNDS, START_GOLD, MIN_PLAYERS, MAX_PLAYERS, MAP_CARDS, LUXURY_CARDS, PROPERTY_CARDS, AUCTION_MAP_CARDS,
-    VARIATIONS, DECKS, rowLayout, luxuryCardsInRound, getCharacter
+    VARIATIONS, DECKS, rowLayout, blockSideAt, luxuryCardsInRound, getCharacter
 } from './data.js';
 import { createRng } from './rng.js';
 
@@ -27,10 +27,16 @@ export function createGame({ players, rng = createRng(), variation = VARIATIONS.
 
     // 1. Map Cards: sort by back, shuffle each type, lay out the 8 rows face down.
     const piles = {};
-    for (const deck of Object.values(DECKS)) piles[deck] = rng.shuffle(MAP_CARDS.filter(c => c.deck === deck));
+    // Block cards are three piles (West, Block, East): each kind has its own place in the row (see blockSideAt).
+    const pileOf = (deck, side) => (side ? `${deck}:${side}` : deck);
+    for (const deck of Object.values(DECKS)) {
+        for (const side of [...new Set(MAP_CARDS.filter(c => c.deck === deck).map(c => c.side))]) {
+            piles[pileOf(deck, side)] = rng.shuffle(MAP_CARDS.filter(c => c.deck === deck && c.side === side));
+        }
+    }
     const rows = [];
     for (let round = 1; round <= ROUNDS; round++) {
-        rows.push(rowLayout(round).map((deck, position) => ({ ...piles[deck].pop(), row: round, position, faceUp: false })));
+        rows.push(rowLayout(round).map((deck, position) => ({ ...piles[pileOf(deck, blockSideAt(round, position))].pop(), row: round, position, faceUp: false })));
     }
 
     // 2. Auction Map Card: 1 of 3 at random; the other two go back to the box unseen.
