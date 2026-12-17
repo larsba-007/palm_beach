@@ -4261,82 +4261,140 @@ export function runTutorialStep() {
     updateG2StepPopup(title, subtitle, msg, false);
 }
 
-// The landmark card (the story of a landmark, beside the board).
-// It stays open until a player closes it (CLOSE, or a click anywhere). A tick box on the card,
-// "CLOSE AUTOMATICALLY" (the same switch is in SETTINGS), makes it close by itself: the CLOSE button then
-// counts down, "CLOSE (3)". The time follows ANIMATION SPEED (getLandmarkInfoDuration in js/main.js).
-// The count stops while the mouse is over the card or a finger is held on it, so there is time to read
-// or to untick the box.
+// The landmark popup (the story of a landmark).
+// The flipped Map Card grows to 130% where it lies, and a white box with the story grows out of it:
+// under the card in rows 1-4, over it in rows 5-8. On closing, the box goes back into the card.
+// It stays open until a player closes it (CLOSE, or a click anywhere). The tick box "CLOSE AUTOMATICALLY"
+// (the same switch is in SETTINGS) makes it close by itself: the CLOSE button then counts down, "CLOSE (3)".
+// The time follows ANIMATION SPEED (getLandmarkInfoDuration in js/main.js). The count stops while the mouse
+// is over the box or a finger is held on it, so there is time to read or to untick the box.
+// cellData.anchorEl = the Map Card on the table (without it, the box opens in the middle of the board).
+// The look is in index.css (".lm-...").
+const LANDMARK_CARD_SCALE = 1.3;
+const LANDMARK_GAP = 30;            // between the enlarged card and the box
+const LANDMARK_BOX_WIDTH = 1150;
+const LANDMARK_TICK_MS = 100;
+
+/** How long the box takes to grow out of the card (ms); follows ANIMATION SPEED. */
+function landmarkGrowMs() {
+    return (typeof window !== 'undefined' && window.getDelay) ? window.getDelay(450) : 320;
+}
+
 export function showLandmarkDossier(landmark, cellData, isBot = false, playerName = "", onComplete = null) {
     // 1. Invalidate previous instance and cancel any previous Landmark timer
     window.landmarkInstanceToken = (window.landmarkInstanceToken || 0) + 1;
     const currentToken = window.landmarkInstanceToken;
 
     stopLandmarkCountdown();
-    const existingOverlay = document.getElementById('landmark-dossier-overlay');
-    if (existingOverlay) existingOverlay.remove();
-    const existingCatcher = document.getElementById('landmark-click-catcher');
-    if (existingCatcher) existingCatcher.remove();
+    document.querySelectorAll('#landmark-dossier-overlay, #landmark-click-catcher, .lm-closing').forEach(el => el.remove());
 
-    const rightPanel = document.querySelector('.right-sidebar-zone');
-    if (!rightPanel) {
+    const anchor = cellData?.anchorEl || null;
+    const host = document.getElementById('grid-container') || document.querySelector('.right-sidebar-zone');
+    if (!host) {
         if (onComplete) onComplete();
         return;
     }
+    const boardW = host.offsetWidth || 2250;
+    const boardH = host.offsetHeight || 2000;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-    const headerHTML = isBot 
-        ? `<div class="v2-text-header text-[40px] text-white text-center mb-4 leading-tight">${playerName} discovered a Landmark!</div>`
-        : ``;
-
-    const autoOn = !!state.settings?.landmarkAutoClose;
-    const btnHTML = `
-            <label id="landmark-auto-row" class="mt-auto mb-[24px] flex items-center justify-center gap-[18px] w-full cursor-pointer pointer-events-auto select-none">
-                <input type="checkbox" id="landmark-auto-check" ${autoOn ? 'checked' : ''} style="width:46px;height:46px;accent-color:#F3C80D;cursor:pointer;flex-shrink:0;">
-                <span class="font-overpass font-black text-[26px] text-white uppercase leading-none whitespace-nowrap">Close automatically</span>
-            </label>
-            <button id="btn-dismiss-landmark" class="btn-v2-glossy w-[300px] h-[90px] mb-[20px] text-white v2-text-secondary text-[36px] pointer-events-auto" onclick="app.dismissLandmarkDossier()">CLOSE</button>`;
-
-    const spriteRow = Math.floor(cellData.spriteIndex / 8);
-    const spriteCol = cellData.spriteIndex % 8;
-    const bgPosX = spriteCol * 400;
-    const bgPosY = spriteRow * 400;
+    // A click anywhere beside the box closes it.
+    const catcher = document.createElement('div');
+    catcher.id = 'landmark-click-catcher';
+    catcher.onclick = () => window.app.dismissLandmarkDossier();
+    host.appendChild(catcher);
 
     const overlay = document.createElement('div');
     overlay.id = 'landmark-dossier-overlay';
-    overlay.className = 'absolute top-[160px] left-0 w-[430px] z-[600] flex flex-col pointer-events-none';
+    host.appendChild(overlay);
 
-    overlay.innerHTML = `
-        <div id="landmark-dossier-card" class="bg-[#26385C]/50 backdrop-blur-md rounded-xl border border-white/20 flex flex-col items-center w-[430px] h-[1625px] p-[15px] pointer-events-auto shadow-2xl animate-pop-in">
-            ${isBot ? headerHTML : ''}
-            <div class="w-[400px] h-[400px] shrink-0 mb-6 rounded shadow-xl border-4 border-slate-700 bg-white" style="background-image: url('${CARD_SPRITE_URL}'); background-size: 3200px 3200px; background-position: -${bgPosX}px -${bgPosY}px; background-repeat: no-repeat;"></div>
-            <div class="v2-text-header text-[#F3C80D] text-[40px] text-center mb-2 leading-tight">${landmark.bonusType === "PLUS_ONE_AU" ? "+1 Au BONUS!" : landmark.bonusType === "PLUS_TWO_AU" ? "+2 Au BONUS!" : "EXTRA TURN"}</div>
-            <div class="v2-text-header text-white text-[40px] text-center mb-4 leading-tight">LANDMARK</div>
-            <div class="v2-text-secondary text-[36px] text-white text-center leading-tight">${landmark.name}</div>
-            <div class="v2-text-secondary text-[36px] text-[#88C9CC] text-center mt-4 leading-tight">Location: ${landmark.location}</div>
-            <div class="v2-text-secondary text-[36px] text-white text-center mt-4 leading-snug px-2">Description:<br>${landmark.description}</div>
-            ${btnHTML}
-        </div>
-    `;
-    
-    rightPanel.appendChild(overlay);
+    // 2. The Map Card, enlarged where it lies (kept inside the board at the edges)
+    const from = anchor
+        ? { left: anchor.offsetLeft, top: anchor.offsetTop, size: anchor.offsetWidth || 250 }
+        : { left: boardW / 2 - 125, top: boardH / 2 - 125, size: 250 };
+    const cx = from.left + from.size / 2;
+    const cy = from.top + from.size / 2;
+    const bigSize = Math.round(from.size * LANDMARK_CARD_SCALE);
+    const big = {
+        left: clamp(cx - bigSize / 2, 0, boardW - bigSize),
+        top: clamp(cy - bigSize / 2, 0, boardH - bigSize),
+        size: bigSize
+    };
+    const growMs = landmarkGrowMs();
+    let bigCard = null;
+    if (anchor) {
+        const spriteRow = Math.floor(cellData.spriteIndex / 8);
+        const spriteCol = cellData.spriteIndex % 8;
+        bigCard = document.createElement('div');
+        bigCard.className = 'lm-big-card';
+        bigCard.style.backgroundImage = `url('${CARD_SPRITE_URL}')`;
+        bigCard.style.backgroundSize = '800% 800%';
+        bigCard.style.backgroundPosition = `${(spriteCol / 7) * 100}% ${(spriteRow / 7) * 100}%`;
+        bigCard.style.transitionDuration = `${growMs}ms`;
+        Object.assign(bigCard.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.size}px`, height: `${from.size}px` });
+        bigCard.dataset.home = JSON.stringify(from);
+        overlay.appendChild(bigCard);
+    }
 
-    const catcher = document.createElement('div');
-    catcher.id = 'landmark-click-catcher';
-    catcher.className = 'fixed inset-0 z-[500] cursor-pointer';
-    catcher.onclick = () => window.app.dismissLandmarkDossier();
-    document.body.appendChild(catcher);
+    // 3. The box with the story: only text (the card itself shows the picture and the +2 / +1 circle)
+    const autoOn = !!state.settings?.landmarkAutoClose;
+    const box = document.createElement('div');
+    box.id = 'landmark-dossier-card';
+    box.className = 'lm-popup';
+    box.style.width = `${LANDMARK_BOX_WIDTH}px`;
+    box.innerHTML = `
+        <div class="lm-popup-inner">
+            <div class="lm-kicker">LANDMARK</div>
+            ${isBot ? `<div class="lm-location">${playerName} discovered a landmark</div>` : ''}
+            <div class="lm-name">${landmark.name}</div>
+            <div class="lm-location">${landmark.location}</div>
+            <div class="lm-text">${landmark.description}</div>
+            <div class="lm-foot">
+                <label class="lm-auto" id="landmark-auto-row">
+                    <input type="checkbox" id="landmark-auto-check" ${autoOn ? 'checked' : ''}>
+                    <span>CLOSE AUTOMATICALLY</span>
+                </label>
+                <button type="button" id="btn-dismiss-landmark" class="lm-close" onclick="app.dismissLandmarkDossier()">CLOSE</button>
+            </div>
+        </div>`;
+    overlay.appendChild(box);
+
+    // Under the card in the upper half of the board (rows 1-4), over it in the lower half (rows 5-8).
+    const boxH = box.offsetHeight;
+    const under = cy < boardH / 2;
+    const boxLeft = clamp(cx - LANDMARK_BOX_WIDTH / 2, 0, Math.max(0, boardW - LANDMARK_BOX_WIDTH));
+    const boxTop = !anchor
+        ? clamp(cy - boxH / 2, 0, Math.max(0, boardH - boxH))
+        : under ? big.top + big.size + LANDMARK_GAP : big.top - LANDMARK_GAP - boxH;
+    box.style.left = `${boxLeft}px`;
+    box.style.top = `${boxTop}px`;
+    // The box grows out of the middle of the card, and goes back into it.
+    box.style.transformOrigin = `${cx - boxLeft}px ${cy - boxTop}px`;
+    box.style.transitionDuration = `${growMs}ms`;
+
+    // Start the growing on the next frame (so the small start state is drawn first).
+    const open = () => {
+        if (window.landmarkInstanceToken !== currentToken) return;
+        box.classList.add('lm-open');
+        if (bigCard) {
+            bigCard.classList.add('lm-open');
+            Object.assign(bigCard.style, { left: `${big.left}px`, top: `${big.top}px`, width: `${big.size}px`, height: `${big.size}px` });
+        }
+    };
+    box.getBoundingClientRect();        // (makes the browser take in the start state)
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(open); else open();
 
     window.landmarkOnComplete = onComplete;
 
-    // 2. The countdown: only when "close automatically" is ticked
-    const closeBtn = overlay.querySelector('#btn-dismiss-landmark');
-    const check = overlay.querySelector('#landmark-auto-check');
-    const card = overlay.querySelector('#landmark-dossier-card');
+    // 4. The countdown: only when "close automatically" is ticked
+    const closeBtn = box.querySelector('#btn-dismiss-landmark');
+    const check = box.querySelector('#landmark-auto-check');
     let paused = false;
 
     const startCountdown = () => {
         stopLandmarkCountdown();
-        let remaining = window.getLandmarkInfoDuration ? window.getLandmarkInfoDuration() : 3000;
+        // The time to read starts when the box is fully open.
+        let remaining = (window.getLandmarkInfoDuration ? window.getLandmarkInfoDuration() : 3000);
         const show = () => { if (closeBtn) closeBtn.textContent = `CLOSE (${Math.max(1, Math.ceil(remaining / 1000))})`; };
         show();
         window.landmarkAutoCloseTimer = setInterval(() => {
@@ -4353,22 +4411,19 @@ export function showLandmarkDossier(landmark, cellData, isBot = false, playerNam
             const on = !!check.checked;
             if (window.app?.setLandmarkAutoClose) window.app.setLandmarkAutoClose(on);     // saved, and shown in SETTINGS
             else state.settings.landmarkAutoClose = on;
-            if (on) startCountdown();
+            // Ticking starts the count at once, although the mouse is over the box just then.
+            if (on) { paused = false; startCountdown(); }
             else { stopLandmarkCountdown(); if (closeBtn) closeBtn.textContent = 'CLOSE'; }
         };
     }
-    if (card) {
-        card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') paused = true; });
-        card.addEventListener('pointerleave', () => { paused = false; });
-        card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') paused = true; });
-        card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') paused = false; });
-        card.addEventListener('pointercancel', () => { paused = false; });
-    }
+    box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') paused = true; });
+    box.addEventListener('pointerleave', () => { paused = false; });
+    box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') paused = true; });
+    box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') paused = false; });
+    box.addEventListener('pointercancel', () => { paused = false; });
 
     if (autoOn) startCountdown();
 }
-
-const LANDMARK_TICK_MS = 100;
 
 function stopLandmarkCountdown() {
     if (window.landmarkAutoCloseTimer) {
@@ -4386,12 +4441,31 @@ export function dismissLandmarkDossier(token = null) {
     // Cancel a running countdown
     stopLandmarkCountdown();
 
-    const overlay = document.getElementById('landmark-dossier-overlay');
-    if (overlay) overlay.remove();
-
     const catcher = document.getElementById('landmark-click-catcher');
     if (catcher) {
         catcher.remove();
+    }
+
+    // The box goes back into the card, the card shrinks to its place. The game goes on at once
+    // (onComplete below): the closing is only something to look at, and nothing in it can be clicked.
+    const overlay = document.getElementById('landmark-dossier-overlay');
+    if (overlay) {
+        overlay.removeAttribute('id');
+        overlay.classList.add('lm-closing');
+        overlay.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        const box = overlay.querySelector('.lm-popup');
+        const bigCard = overlay.querySelector('.lm-big-card');
+        const ms = landmarkGrowMs();
+        if (box) { box.style.pointerEvents = 'none'; box.style.transitionDuration = `${ms}ms`; box.classList.remove('lm-open'); }
+        if (bigCard) {
+            bigCard.style.transitionDuration = `${ms}ms`;
+            bigCard.classList.remove('lm-open');
+            try {
+                const home = JSON.parse(bigCard.dataset.home);
+                Object.assign(bigCard.style, { left: `${home.left}px`, top: `${home.top}px`, width: `${home.size}px`, height: `${home.size}px` });
+            } catch { /* no home: it is simply removed */ }
+        }
+        setTimeout(() => overlay.remove(), ms + 40);
     }
 
     if (window.landmarkOnComplete) {

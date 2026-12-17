@@ -176,16 +176,16 @@ export function landmarkOf(card) {
 }
 
 /**
- * Shows the landmark's story beside the board (the pop-up inherited from Boca). Ends when it closes:
+ * Shows the landmark's story in a box that grows out of the flipped card (cardEl). Ends when it closes:
  * a player closes it, or it closes by itself if "close automatically" is ticked (see showLandmarkDossier in js/ui.js).
  */
-export function showLandmark(card) {
+export function showLandmark(card, cardEl = null) {
     const landmark = landmarkOf(card);
     if (!landmark) return Promise.resolve();
     return new Promise(resolve => {
         let done = false;
         const finish = () => { if (!done) { done = true; resolve(); } };
-        showLandmarkDossier(landmark, { spriteIndex: card.spriteIndex }, false, '', finish);
+        showLandmarkDossier(landmark, { spriteIndex: card.spriteIndex, anchorEl: cardEl }, false, '', finish);
     });
 }
 

@@ -169,7 +169,7 @@ export async function runPalmBeachMatch(pb, { isCurrent = () => true, onFinished
                     await Promise.all(flights);
                 }
                 refreshPanels();
-                if (card.bonus && !card.isBlockBonus) await showLandmark(card);
+                if (card.bonus && !card.isBlockBonus) await showLandmark(card, cardEl(e.cardId));
                 break;
             }
             case 'DIAMOND_TRADE':
@@ -263,6 +263,6 @@ export function leavePalmBeachMatch() {
     frameRow(null);
     setStatus('', '');
     for (const id of ['pb-dialog-layer', 'pb-toast', 'pb-rules-btn']) document.getElementById(id)?.remove();
-    document.querySelectorAll('.pb-flyer, .pb-luxury-reveal, .flip-container').forEach(el => el.remove());
+    document.querySelectorAll('.pb-flyer, .pb-luxury-reveal, .flip-container, .lm-closing').forEach(el => el.remove());
     if (typeof window !== 'undefined' && window.app?.dismissLandmarkDossier) window.app.dismissLandmarkDossier();
 }

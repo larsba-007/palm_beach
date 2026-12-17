@@ -535,3 +535,17 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Code: `showLandmarkDossier` in `js/ui.js`, `getLandmarkInfoDuration` and the settings in `js/main.js`, `js/state.js`, `index.html`. The built-in console self-test (`runSettingsTimingSelfTests()`) follows the new card: 10 of 10 pass.
 - Checked in the browser (dev), with the card opened by script in a 2-player match: stays open; tick gives "CLOSE (3)"; untick stops it; the mouse over the card stops the count; closes 3 s after the mouse leaves; 1 s at INSTANT; the switch in SETTINGS follows the tick box. `npm run check`: all 24 pass.
 - Not checked: a landmark flipped by hand in a real match, the tutorial (a landmark there now waits for a click), a real touch screen, the built version.
+
+## Landmark popup: a white box that grows out of the flipped card (17 Dec 2026, Lars's design)
+
+- **The Map Card grows to 130%** where it lies (centred on itself). At the edges of the board it is kept inside the board, so a card in row 8 grows upwards.
+- **A white box with the story grows out of the card**, and goes back into the card on closing: under the card in rows 1–4, over it in rows 5–8. 1150 wide, as tall as its text (about 700–800). The table behind is not dimmed.
+- **In the box, text only:** LANDMARK (gold `#C99A0A`), the name (Original Surfer, green `#3F5B36`), the location (green `#5F7A4A`, without the word "Location:"), the description (black), then the tick box and the CLOSE button on one line. No "+2 Au BONUS" line: the circle is on the card.
+- **Frame:** dark green, raised (lighter on top, darker below, a solid lower edge), round corners, drop shadow. Green CLOSE button in the same style.
+- **Font:** `public/assets/fonts/original-surfer-regular.ttf` (56 kB), copied from Lars's computer. Free to use (SIL Open Font License 1.1, by Astigmatic).
+- The greens and the darker gold are Claude Code's choices (the palette's vegetation greens and the game's gold `#F3C80D` were weak on white): **for Lars to judge.**
+- The grow-out time follows ANIMATION SPEED (about 0.3 s at SNAPPY). The game goes on as soon as the box starts to close.
+- Ticking "CLOSE AUTOMATICALLY" starts the count at once, although the mouse is over the box just then; after that the mouse over the box stops the count as before.
+- Code: `showLandmarkDossier` / `dismissLandmarkDossier` in `js/ui.js`, styles ".lm-..." in `index.css`, `showLandmark(card, cardEl)` in `js/pb/effects.js`.
+- Checked in the browser (dev), popup opened by script on real cards of a 2-player match: rows 1, 2, 5 and 8, the right edge (column 9), a real mouse click on the tick box (counts 3 s, closes, nothing left behind) and on CLOSE. `npm run check`: all 24 pass.
+- Not checked: a landmark flipped by hand in a real match, the tutorial, the auction-map area in rows 7–8 beside a popup, a real touch screen, the built version (the font file there).
