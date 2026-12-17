@@ -4268,7 +4268,7 @@ export function runTutorialStep() {
 // (the same switch is in SETTINGS) makes it close by itself: the CLOSE button then counts down, "CLOSE (3)".
 // The time follows ANIMATION SPEED (getLandmarkInfoDuration in js/main.js). The count stops while the mouse
 // is over the box or a finger is held on it, so there is time to read or to untick the box.
-// cellData.anchorEl = the Map Card on the table (without it, the box opens in the middle of the board).
+// cellData.anchorEl = the Map Card on the table (without a card, the box opens in the middle of the board).
 // The look is in index.css (".lm-...").
 const LANDMARK_CARD_SCALE = 1.3;
 const LANDMARK_GAP = 30;            // between the enlarged card and the box
@@ -4288,7 +4288,8 @@ export function showLandmarkDossier(landmark, cellData, isBot = false, playerNam
     stopLandmarkCountdown();
     document.querySelectorAll('#landmark-dossier-overlay, #landmark-click-catcher, .lm-closing').forEach(el => el.remove());
 
-    const anchor = cellData?.anchorEl || null;
+    // The card on the table: given by the caller (Palm Beach), or found by the cell's id (Boca Raton's board).
+    const anchor = cellData?.anchorEl || (cellData?.id ? document.getElementById(`cell-container-${cellData.id}`) : null) || null;
     const host = document.getElementById('grid-container') || document.querySelector('.right-sidebar-zone');
     if (!host) {
         if (onComplete) onComplete();

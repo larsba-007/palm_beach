@@ -549,3 +549,10 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Code: `showLandmarkDossier` / `dismissLandmarkDossier` in `js/ui.js`, styles ".lm-..." in `index.css`, `showLandmark(card, cardEl)` in `js/pb/effects.js`.
 - Checked in the browser (dev), popup opened by script on real cards of a 2-player match: rows 1, 2, 5 and 8, the right edge (column 9), a real mouse click on the tick box (counts 3 s, closes, nothing left behind) and on CLOSE. `npm run check`: all 24 pass.
 - Not checked: a landmark flipped by hand in a real match, the tutorial, the auction-map area in rows 7–8 beside a popup, a real touch screen, the built version (the font file there).
+
+## The landmark popup is written down for Boca Raton (17 Dec 2026, asked by Lars)
+
+- Lars tried the popup: "works perfect".
+- `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md` has a new **section 8, "The landmark popup and its settings"**: what the player sees, the box, closing and the countdown, the settings panel, the font, the complete code (`js/ui.js`, `index.css`, `index.html`, `js/main.js`, `js/state.js`), and a list of what is different in Boca Raton and what to check there. Two pictures: `landmark_popup_under_the_card.jpg`, `landmark_popup_over_the_card.jpg`.
+- Two small changes so the same code fits Boca's board: the click catcher is now a very large area (was the exact size of the Palm Beach table), and the popup finds the card by the cell's id when the caller does not pass the card. Checked in the browser (dev): popup under and over the card, a click point in two corners of the screen lands on the catcher. `npm run check`: all 24 pass.
+- Boca Raton itself is not touched from this project; the code has only been run in Palm Beach.

@@ -3527,12 +3527,14 @@ input[type=range]::-webkit-slider-runnable-track {
    The flipped Map Card grows a little (130%) where it lies, and a white box with the landmark's story
    grows out of it: under the card in rows 1-4, over it in rows 5-8. On closing, the box goes back into the card.
    All sizes are pixels on the 4K table. */
+/* Catches a click anywhere beside the box. Much larger than the table, so it covers the whole screen
+   wherever the board lies on it. */
 #grid-container > #landmark-click-catcher {
     position: absolute;
-    left: -1155px;
-    top: -160px;
-    width: 3840px;
-    height: 2160px;
+    left: -4000px;
+    top: -4000px;
+    width: 10000px;
+    height: 10000px;
     z-index: 700;
     cursor: pointer;
 }
