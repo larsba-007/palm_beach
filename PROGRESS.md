@@ -507,3 +507,7 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Picture: `scripts/move-block-bonus-circles.cjs` (run once) adds the red +5 to the three right cards and paints over the three wrong ones. **There is no art without the circle**, so those three corners are redrawn by hand; on the long white building (B7) a slightly darker patch can be seen close up. **Art wanted from Lars:** the three cards without a circle (MAP_BLOCK_WEST_02, MAP_BLOCK_18, MAP_BLOCK_11 in the print file names), 1024 × 1024 PNG like the others.
 - Data: `PRINTED_BONUS` in `js/rules/data.js`, `bonusIndices` in `js/ui.js`, test, and section 3 of `docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md`. The new Compendium text (see the section above) is still waiting for Lars's approval.
 - Checked in the browser (dev): the Compendium page shows 2 + 5 + 2 cards, all with +5. Not checked: the built version.
+
+## The Boca Raton instruction file holds the full lists (17 Dec 2026, Lars)
+
+`docs/palm_beach/BONUS_CIRCLES_AND_MANGROVE_LANDMARK.md` rewritten so it can be read on its own: the two colours, all 9 Block Bonus Cards and all 13 landmarks (card number, row/column, name, location, full text), how card numbers work, what changed on 17 Dec, and the steps for Boca Raton. New picture beside it: `bonus_and_landmark_cards.jpg` (the 22 cards with their numbers). The lists were taken from the game's own data, not typed by hand.
