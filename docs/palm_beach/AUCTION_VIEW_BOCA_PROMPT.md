@@ -1,0 +1,86 @@
+# Prompt for the Boca Raton session: the Palm Beach auction view
+
+Copy everything below the line into a Boca Raton session.
+
+---
+
+I want the Boca Raton digital game to show its Property Auctions the way the Palm Beach digital game
+shows its auctions. Today an auction in Boca Raton covers the whole screen with a dark layer, one large
+character card and one box of buttons. In Palm Beach the board stays visible and the auction is on the
+left side of the table:
+
+- every player keeps their character card, and has their own buttons (+1 Au, +3 Au, +5 Au, PASS) under it;
+- only the bidder whose turn it is has lit buttons;
+- the card that is auctioned is shown large under the players, with the highest bid in big gold numbers
+  on it, counting up when somebody bids;
+- one line of text says who holds the highest bid.
+
+**Read first (read only, in the Palm Beach folder)**
+
+- `/Users/lars/code/palm_beach/docs/palm_beach/AUCTION_VIEW.md`: the whole design, with measurements,
+  colours and the order of events. Section 7 is written for Boca Raton.
+- `/Users/lars/code/palm_beach/docs/palm_beach/auction_view.jpg`: a picture of the auction in Palm Beach.
+- `/Users/lars/code/palm_beach/js/pb/auction_view.js`: the auction view. It is written as one separate
+  part so it can be moved.
+- `/Users/lars/code/palm_beach/js/pb/panels.js`, `js/pb/layout.js` (`panelLayout`), `js/pb/messages.js`
+  (`bidChoices`, `highBidLabel`) and `js/pb/match.js` (the auction cases): what the view leans on.
+- `/Users/lars/code/palm_beach/index.css`: the block that starts with "Palm Beach auction, on the left
+  side under the character cards", and the block for `.pb-gold-toggle`.
+- `/Users/lars/code/palm_beach/tests/pb_auction_view.test.js`: the tests.
+
+For this job you may read and copy from the Palm Beach folder. Do not change anything in it.
+
+## Before you build
+
+1. Look at how Boca Raton shows an auction today (`#central-auction-ui` in `index.html`,
+   `updateAuctionUI`, `setupAuctionVisuals` and `animateAuctionWin` in `js/ui.js`, `js/auction.js`,
+   `app.handleAuctionAction` in `js/main.js`) and how the player panels on the left side are drawn.
+   The description in `AUCTION_VIEW.md` section 7.1 is from October; tell me if it is no longer true.
+2. Ask me the five questions in `AUCTION_VIEW.md` section 7.3 (words on the buttons, HIDE / SHOW gold,
+   computer players, Boca's auction bonuses and character powers, which editions). Add any question
+   you find yourself.
+3. Write a short plan and let me approve it before you change code.
+
+## What to build
+
+- The auction view on the left side of the table, as in the picture and in `AUCTION_VIEW.md` sections 2
+  to 5: name plate, character card, PRESTIGE, gold, the four buttons, the "HIGHEST BID" line, the large
+  card with the counting number.
+- Yellow name plate for the bidder whose turn it is, gold outline round the highest bidder's character
+  card, grey card and the word OUT for a player who has passed.
+- A raise the bidder cannot afford is dark and crossed out.
+- A computer player's buttons never light up; its bids and passes show the same way as a person's.
+- When the auction is over, the normal player panels come back exactly as they were.
+- No dark layer over the screen. The board stays visible during the whole auction.
+- Everything is placed with absolute pixels on the 3840 × 2160 canvas, as in the rest of the game.
+- Put the view in its own file, as in Palm Beach, so both games keep the same part.
+
+## Rules
+
+- **No game rule changes.** Boca Raton keeps its auction rules, its bonuses and character powers, its
+  computer players' bidding and its sounds. Only what the players see and click changes.
+- Keep Boca's own flow for bids (`app.handleAuctionAction` or what it is today); connect the new
+  buttons to it. Do not bring over the Palm Beach rules engine.
+- The tutorial and every Gambit that teaches or uses an auction must still work. If a lesson points at
+  the old buttons, point it at the new ones and tell me which lessons you changed.
+- Do not delete the old auction screen before the new one works. Tell me what is left of it afterwards.
+- Do not publish or upload anything (Steam, Netlify). I do that myself.
+
+## Documentation
+
+- Copy `AUCTION_VIEW.md` and `auction_view.jpg` into the Boca Raton docs, so both projects describe the
+  auction the same way.
+- In the copy, rewrite section 6 (where the code is) and section 7 (now: what is different in Boca
+  Raton and what I decided), so they say what is true in Boca Raton. Add a picture of the auction in
+  Boca Raton.
+
+## Test and finish
+
+1. Work on a new branch, not on main.
+2. Test in the browser and go through the list in `AUCTION_VIEW.md` section 7.4: 2, 3 and 4 players,
+   a long name, 100 Au or more, a bid the player cannot afford, a computer player bidding, passing and
+   winning, both auctions and each Property Card, the tutorial and the Gambits with auctions, every
+   ANIMATION SPEED setting.
+3. Show me a picture of the new auction beside the Palm Beach picture.
+4. Run the project's checks (`npm run check`), and commit when it works.
+5. Tell me what you tested and what you did not test.

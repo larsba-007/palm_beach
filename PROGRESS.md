@@ -567,3 +567,9 @@ The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 i
 - Checked in the browser (dev, 2-player match): the backs in all columns; the enlarged card in the middle, at all four edges, beside the Luxury Cards and over the Auction Map Card; one Waterfront and one Block card flipped (the turning card shows the new back, 1 Diamond and 3 + 5 Au paid). `npm run check`: all 24 pass.
 - Not checked: the tutorial, rows 7 to 8 in a real round 7 or 8 (the cards there were made clickable by script), a touch screen, the built version, the Steam editions on screen.
 - **Open question for Lars:** `docs/palm_beach/rules-palm-beach.md` line 70 says "the card back shows +4 Au for Boca Raton and a Diamond for Palm Beach". True for the old printed back, no longer for the digital one. Rules files are Lars's to change.
+
+## The auction view is written down for Boca Raton (17 Dec 2026, asked by Lars)
+
+- Lars tried the new backs and the 120 % card on localhost: "looks great". He wants Boca Raton to show its auctions the Palm Beach way.
+- New: `docs/palm_beach/AUCTION_VIEW.md` (what is on screen, the buttons, the order of events, measurements, where the code is, and section 7 "For Boca Raton" with five questions for Lars), the picture `auction_view.jpg` (cut from Lars's screenshot), and `AUCTION_VIEW_BOCA_PROMPT.md` (the prompt to give a Boca Raton session).
+- No code changed. Boca Raton itself is not touched from this project.
