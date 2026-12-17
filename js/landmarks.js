@@ -21,6 +21,17 @@ export const landmarkData = [
     description: "Completed in 1902 as Whitehall, Henry Flagler’s Gilded Age estate in Palm Beach, this National Historic Landmark is now the Flagler Museum. It preserves and interprets Whitehall, Henry Flagler’s legacy, and America’s Gilded Age."
   },
   {
+    // Added 17 Dec 2026 (Lars): digital game only so far; not on the printed card.
+    row: 5,
+    col: 1,
+    name: "Boca Raton Mangroves",
+    gameBoardColumn: "1",
+    cardName: "WATERFRONT",
+    bonusType: "PLUS_TWO_AU",
+    location: "Boca Raton",
+    description: "Between the canal homes of north Boca Raton, squares of mangrove forest still stand along the Intracoastal Waterway. Protected by Florida law, they shelter wading birds and young fish and shield the shore from storm waves."
+  },
+  {
     row: 4,
     col: 2,
     name: "Little Red Schoolhouse",

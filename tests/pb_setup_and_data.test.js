@@ -15,16 +15,16 @@ await check('64 Map Cards: 8 Lagoon, 16 Waterfront (8 + 8), 32 Block, 8 Atlantic
     assert.equal(n(c => c.type === 'ATLANTIC'), 8);
 });
 
-await check('Bonus circles: 9 Block Bonus Cards (+5), 8 landmarks (+2), 4 landmarks (+1), in the right places', () => {
+await check('Bonus circles: 9 Block Bonus Cards (+5), 9 landmarks (+2), 4 landmarks (+1), in the right places', () => {
     const plus5 = R.MAP_CARDS.filter(c => c.bonus === 5);
     const plus2 = R.MAP_CARDS.filter(c => c.bonus === 2);
     const plus1 = R.MAP_CARDS.filter(c => c.bonus === 1);
     assert.equal(plus5.length, 9);
     assert.ok(plus5.every(c => c.type === 'BLOCK' && c.isBlockBonus), '+5 cards are all Block cards');
     assert.deepEqual(plus5.map(c => c.spriteIndex), [2, 5, 10, 19, 27, 45, 52, 60, 61], 'same 9 cards as bonusIndices in js/ui.js');
-    assert.equal(plus2.length, 8);
+    assert.equal(plus2.length, 9);                 // 8 printed + the Boca Raton Mangroves (digital game, 17 Dec 2026)
     const count = (list, deck) => list.filter(c => c.deck === deck).length;
-    assert.deepEqual([count(plus2, 'LAGOON'), count(plus2, 'WF_LAGOON'), count(plus2, 'BLOCK'), count(plus2, 'ATLANTIC')], [1, 1, 5, 1]);
+    assert.deepEqual([count(plus2, 'LAGOON'), count(plus2, 'WF_LAGOON'), count(plus2, 'BLOCK'), count(plus2, 'ATLANTIC')], [1, 2, 5, 1]);
     assert.equal(plus1.length, 4);
     assert.ok(plus1.every(c => c.deck === 'WF_ATLANTIC'), '+1 landmarks are Waterfront cards on the Atlantic side');
     assert.ok(R.MAP_CARDS.filter(c => !c.isBlockBonus).every(c => c.bonus !== 5));
@@ -60,6 +60,17 @@ await check('Block cards lie in map order: Block West next to the lagoon side, B
         seen.add(game.rows[0][2].id);
     }
     assert.ok(seen.size > 3, 'which Block West lies in a row still changes from game to game');
+});
+
+await check('Every card with a +2 or +1 circle has a landmark story, and every landmark has a circle (13 landmarks)', async () => {
+    const { landmarkData } = await import('../js/landmarks.js');
+    assert.equal(landmarkData.length, 13);
+    const withCircle = R.MAP_CARDS.filter(c => c.bonus === 1 || c.bonus === 2).map(c => c.spriteIndex).sort((a, b) => a - b);
+    assert.deepEqual(landmarkData.map(l => l.row * 8 + l.col).sort((a, b) => a - b), withCircle);
+    const mangroves = landmarkData.find(l => l.row === 5 && l.col === 1);
+    assert.equal(mangroves.name, 'Boca Raton Mangroves');
+    assert.equal(R.MAP_CARDS[41].bonus, 2);
+    assert.equal(R.MAP_CARDS[41].deck, 'WF_LAGOON');
 });
 
 await check('3 Property Cards: Mar-a-Lago 4, Gulf Stream Golf Course 3, Spanish River Park 5 (digital version, Lars 15 Dec 2026; printed rulebook: 2); 3 Auction Map Cards', () => {

@@ -16,6 +16,7 @@
 | 10 | Ocean Ridge Hammock Park | Waterfront (Atlantic side) | +1 Au | Ocean Ridge |
 | 11 | Gulf Stream Golf Club | Waterfront (Atlantic side) | +1 Au | Gulf Stream |
 | 12 | Atlantic Dunes Park | Waterfront (Atlantic side) | +1 Au | Delray Beach |
+| 13 | Boca Raton Mangroves *(added 17 Dec 2026, digital game only so far)* | Waterfront (Lagoon side) | +2 Au | Boca Raton |
 
 ---
 
@@ -30,6 +31,11 @@ This 27-acre natural area in Ocean Ridge preserves two native Florida ecosystems
 *Waterfront (Lagoon side) · +2 Au · Palm Beach*
 
 Completed in 1902 as Whitehall, Henry Flagler's Gilded Age estate in Palm Beach, this National Historic Landmark is now the Flagler Museum. It preserves and interprets Whitehall, Henry Flagler's legacy, and America's Gilded Age.
+
+### Boca Raton Mangroves
+*Waterfront (Lagoon side) · +2 Au · Boca Raton · added 17 Dec 2026 (Lars), digital game only so far: the printed card has no circle*
+
+Between the canal homes of north Boca Raton, squares of mangrove forest still stand along the Intracoastal Waterway. Protected by Florida law, they shelter wading birds and young fish and shield the shore from storm waves.
 
 ### Little Red Schoolhouse
 *Block · +2 Au · Palm Beach*

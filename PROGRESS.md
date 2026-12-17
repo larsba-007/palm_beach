@@ -474,3 +474,13 @@ The numbers are fixed: if one is taken, the command stops with a message instead
 - Code: `BLOCK_SIDES`, `blockSideAt()` and `side` on each Map Card in `js/rules/data.js`; three Block piles in `js/rules/setup.js`. New test in `tests/pb_setup_and_data.test.js` (40 games, every row in map order).
 - **Claude Code's reading, for Lars to confirm:** rows 7 and 8 get a Block West (the counts point to it). The card backs on screen still all say BLOCK. `docs/palm_beach/rules-palm-beach.md` says only "sort by the type on their backs" and does not mention Block West / East: Lars may want to add it.
 - Checked in the browser (dev): a whole table face up after JUMP TO ROUND 8 reads as one map. Not checked: the built version.
+
+## New landmark: Boca Raton Mangroves, +2 Au (17 Dec 2026, Lars)
+
+The Waterfront (Lagoon side) card with the square of mangroves (picture no. 41 in `map_cards_front.webp`) is now a +2 Au landmark **in the digital game only**; the printed card has no circle yet. Landmarks: 13 (9 × +2, 4 × +1).
+
+- Picture: +2 circle copied from the Flagler Museum card by `scripts/add-landmark-circle.cjs` (edits in place: do not run again; the original is in git history).
+- Data: `PRINTED_BONUS[41] = 2` in `js/rules/data.js`; the story in `js/landmarks.js`; "13 landmarks" in the rules text; added to `docs/palm_beach/landmark-lore.md` (marked digital only).
+- Text (written by Claude Code, **for Lars to approve**): "Between the canal homes of north Boca Raton, squares of mangrove forest still stand along the Intracoastal Waterway. Protected by Florida law, they shelter wading birds and young fish and shield the shore from storm waves." Name "Boca Raton Mangroves" is a working name: no official name was found for the place (east of Sand Pine Park, Newcastle Street).
+- Not changed: `docs/palm_beach/rules-palm-beach.md` still says 8 landmark cards with +2 (the printed game).
+- Checked in the browser (dev): circle on the card, landmark box with the text. Not checked: the built version.

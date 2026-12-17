@@ -81,7 +81,8 @@ export function luxuryCardsInRound(round) {
 // The yellow circles printed on the cards (assets_source/palm_beach_print/map_cards/_sprite_positions.csv):
 const PRINTED_BONUS = {
     2: 5, 5: 5, 10: 5, 19: 5, 27: 5, 45: 5, 52: 5, 60: 5, 61: 5,      // 9 Block Bonus Cards
-    15: 2, 16: 2, 21: 2, 34: 2, 44: 2, 49: 2, 51: 2, 59: 2,            // 8 landmarks with +2
+    15: 2, 16: 2, 21: 2, 34: 2, 44: 2, 49: 2, 51: 2, 59: 2,            // 8 landmarks with +2 (as printed)
+    41: 2,                                                              // digital game only (Lars, 17 Dec 2026): Boca Raton Mangroves, circle painted by scripts/add-landmark-circle.cjs
     6: 1, 38: 1, 54: 1, 62: 1                                           // 4 landmarks with +1
 };
 const SPRITE_COLUMN_DECK = [DECKS.LAGOON, DECKS.WF_LAGOON, DECKS.BLOCK, DECKS.BLOCK, DECKS.BLOCK, DECKS.BLOCK, DECKS.WF_ATLANTIC, DECKS.ATLANTIC];
