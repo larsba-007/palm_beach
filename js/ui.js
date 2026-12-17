@@ -8,6 +8,7 @@ import { GAMBIT_CAMPAIGN } from './gambit_data.js';
 import { getProfileHtml } from './StatsUI.js';
 import { palmBeachRulesHtml } from './pb/rules_text.js';
 import { landmarkData } from './landmarks.js';
+import { MAP_CARDS, BLOCK_SIDES } from './rules/data.js';
 import { propertyLore } from './auction.js';
 import { state } from './state.js';
 import { audioMgr } from './audio.js';
@@ -3245,9 +3246,12 @@ export function renderBlockBonusCompendium() {
     grid2.innerHTML = '';
     grid3.innerHTML = '';
 
-    const col1Sprites = [2, 10];
-    const col2Sprites = [3, 11, 19, 27, 35];
-    const col3Sprites = [5, 13];
+    // The same 9 cards the game pays +5 for (js/rules/data.js), sorted by where they lie: column 3, 4-6 or 7.
+    // (Until 17 Dec 2026 this page had Boca Raton's old list, so it showed cards without a circle.)
+    const bonusSprites = (side) => MAP_CARDS.filter(c => c.isBlockBonus && c.side === side).map(c => c.spriteIndex);
+    const col1Sprites = bonusSprites(BLOCK_SIDES.WEST);
+    const col2Sprites = bonusSprites(BLOCK_SIDES.MIDDLE);
+    const col3Sprites = bonusSprites(BLOCK_SIDES.EAST);
 
     const renderColumn = (sprites, grid) => {
         sprites.forEach(i => {

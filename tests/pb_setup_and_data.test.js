@@ -73,6 +73,16 @@ await check('Every card with a +2 or +1 circle has a landmark story, and every l
     assert.equal(R.MAP_CARDS[41].deck, 'WF_LAGOON');
 });
 
+await check('Compendium: the Block Bonus page shows the game\'s own 9 bonus cards, not a list of its own', async () => {
+    const fs = await import('node:fs');
+    const ui = fs.readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
+    const fn = ui.slice(ui.indexOf('export function renderBlockBonusCompendium'), ui.indexOf('export function updateObjectiveTracker'));
+    assert.match(fn, /MAP_CARDS\.filter\(c => c\.isBlockBonus && c\.side === side\)/);
+    assert.doesNotMatch(fn, /\[3, 11, 19, 27, 35\]/);
+    const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /shuffled together|yellow <strong>\+5/);
+});
+
 await check('3 Property Cards: Mar-a-Lago 4, Gulf Stream Golf Course 3, Spanish River Park 5 (digital version, Lars 15 Dec 2026; printed rulebook: 2); 3 Auction Map Cards', () => {
     assert.deepEqual(R.PROPERTY_CARDS.map(p => [p.name, p.points]), [['Mar-a-Lago', 4], ['Gulf Stream Golf Course', 3], ['Spanish River Park', 5]]);
     assert.deepEqual(R.AUCTION_MAP_CARDS.map(c => c.propertyId).sort(), ['GULF_STREAM', 'MAR_A_LAGO', 'SPANISH_RIVER']);
